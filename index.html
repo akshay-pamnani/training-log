@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Training">
+<meta name="theme-color" content="#1b5cc8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Training log</title>
+<style>
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(barlow-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:600;font-display:swap;src:url(barlow-semi-condensed-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:700;font-display:swap;src:url(barlow-semi-condensed-latin-700-normal.woff2) format("woff2")}
+/* plain light colours first, for phones too old for light-dark() */
+:root{--bg:#fff;--ink:#101a2b;--dim:#4d5a70;--line:#ccd5e3;--court:#1b5cc8;--ball:#e2f04b;--soft:#e9f0fc;--link:#1b5cc8}
+@supports(color:light-dark(#fff,#000)){:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1522);--ink:light-dark(#101a2b,#eef3fb);--dim:light-dark(#4d5a70,#a9b6ca);--line:light-dark(#ccd5e3,#33425a);--court:light-dark(#1b5cc8,#17489c);--soft:light-dark(#e9f0fc,#18253a);--link:light-dark(#1b5cc8,#8db8ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:hidden;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;font-weight:700;line-height:1.08;margin:0}
+h2{font-size:32px;margin-bottom:14px}h3{font-size:21px}p{margin:0 0 10px;max-width:66ch}
+.band{padding:clamp(28px,5vw,52px) max(5vw,16px)}.in{max-width:1080px;margin:auto}
+button,select,input{font:inherit;color:inherit}
+button{min-height:46px;padding:8px 18px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;cursor:pointer}a{color:var(--link)}
+button.go{background:var(--ball);color:#101a2b;border-color:var(--ball)}
+select,input[type=number],input[type=date],input[type=text]{width:100%;min-height:46px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg)}
+:focus-visible{outline:3px solid var(--ball);outline-offset:2px;box-shadow:0 0 0 2px #101a2b}
+label{display:block;font-weight:500}.dim{color:var(--dim)}.sm{font-size:14px}
+.two{display:grid;gap:clamp(20px,4vw,44px)}@media(min-width:820px){.two{grid-template-columns:1fr 1fr}}
+[hidden]{display:none!important}
+@supports(aspect-ratio:1){.balls i{height:auto!important;aspect-ratio:1}}
+@supports not (inset:0){.chips>*,.balls i,.btn>*,.tick input,.act>*,#b-card>*,.bar>*,#toast>*{margin-right:8px}}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));padding-top:max(clamp(28px,5vw,52px),calc(env(safe-area-inset-top,0px) + 16px))}
+/* phones and narrow panes: one view at a time, picked in the tab bar */
+@media(max-width:819px){body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}section{display:none}[data-v=today] .v-today,[data-v=back] .v-back,[data-v=log] .v-log,[data-v=trends] .v-trends,[data-v=plan] .v-plan{display:block}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body data-v="today">
+
+<style>
+#today{background:var(--court);color:#fff;position:relative;overflow:hidden}
+#today .lines{position:absolute;top:0;left:0;width:100%;height:100%;opacity:.28}
+#today .in{position:relative}
+#today nav{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:22px}#today nav a{color:#fff;font-weight:600;padding:10px 0}@media(max-width:819px){#today nav{display:none}}
+#today h1{font-size:clamp(34px,6vw,50px);margin-bottom:4px}
+.row{display:flex;justify-content:space-between;align-items:baseline;margin-top:16px}.row output{font:700 26px "Barlow Semi Condensed",sans-serif}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;background:none;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:currentColor;border-radius:2px}
+input[type=range]::-moz-range-track{height:4px;background:currentColor;border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f6ff9a,#e2f04b 55%,#b9c62c);border:1.5px solid #101a2b}
+input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#e2f04b;border:1.5px solid #101a2b}
+.tick{display:flex;gap:12px;align-items:center;min-height:46px;font-weight:500}.tick input{-webkit-appearance:none;appearance:none;width:26px;height:26px;flex:none;margin:0;border:2px solid currentColor;border-radius:7px;background:transparent;cursor:pointer}.tick input:checked{border-color:#101a2b;background:#e2f04b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23101a2b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 10.5l4 4 8-9'/%3E%3C/svg%3E") center/20px no-repeat}
+#verdict{background:#fff;color:#101a2b;border-radius:10px;padding:22px;align-self:start}
+#verdict .big{font-size:32px;margin-bottom:8px}#verdict.stop{background:#8e1512;color:#fff}
+#ci .tick{margin-top:10px}
+#inst{background:#e2f04b;color:#101a2b;border-radius:10px;padding:14px 16px;margin-bottom:22px}#inst b{display:block;font-size:18px;margin-bottom:4px}#inst .in{display:inline;font-size:inherit;margin:0}@media(max-width:819px){#today .lines{opacity:.13}}
+#b-card{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:16px}#b-card p{margin:0;font-weight:600;font-size:18px}
+</style>
+<section class="band v-today" id="today">
+<svg class="lines" viewBox="0 0 800 500" preserveAspectRatio="none" fill="none" stroke="#fff" stroke-width="3" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M20 20H780V480H20ZM400 20V480M150 20V480M650 20V480M150 250H650"/></svg>
+<div class="in"><nav aria-label="Sections"><a href="#back">Back care</a><a href="#session">Session</a><a href="#log">Log</a><a href="#trends">Trends</a><a href="#plan">Plan</a></nav>
+<div id="inst" hidden><b>Put this on your Home Screen first</b>In Safari, tap Share (on newer iPhones, tap <b class="in">•••</b> first), then <b class="in">Add to Home Screen</b>. Open it from the new icon before you log anything, because the icon keeps its own log, separate from Safari's.</div>
+<h1>How's your back today?</h1><p id="date"></p>
+<div class="two"><form id="ci">
+<div class="row"><label for="pain">Back pain, 0 to 10</label><output id="o-pain">0</output></div><input type="range" id="pain" min="0" max="10" value="0">
+<div class="row"><label for="sleep">Sleep, hours</label><output id="o-sleep">7</output></div><input type="range" id="sleep" min="3" max="11" step="0.5" value="7">
+<div class="row"><label for="energy">Energy, 1 to 5</label><output id="o-energy">3</output></div><input type="range" id="energy" min="1" max="5" value="3">
+<label class="tick"><input type="checkbox" id="leg">Pain shooting down one leg, or numbness or weakness in it</label>
+<label class="tick"><input type="checkbox" id="er"><span>Numbness around the groin, new trouble peeing, pooing or getting an erection, or pain, tingling, numbness or weakness in both legs</span></label>
+<button class="go" id="ci-save" style="margin-top:12px">Save check-in</button>
+</form><div><div id="verdict" aria-live="polite"><p class="big">Move the sliders</p><p>Your session below adjusts to your answers.</p></div>
+<div id="b-card"><p id="b-sum">Back care: 0 of 4 done today</p><button type="button" id="b-open">Start</button></div></div></div>
+<p id="status" role="status" class="sm" style="margin:16px 0 0">Loading your log…</p></div></section>
+
+<style>
+#back{background:var(--soft)}
+#back h3{margin:30px 0 6px}
+.balls{display:flex;gap:5px;max-width:420px;margin:8px 0 18px}.balls i{flex:1;height:18px;border-radius:50%;border:1.5px solid var(--dim)}
+.balls .on{background:radial-gradient(circle at 35% 30%,#f6ff9a,#e2f04b 55%,#b9c62c);border-color:#101a2b}.balls .half{background:linear-gradient(90deg,#e2f04b 50%,transparent 50%)}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:16px 0}.bar div{flex:1 1 190px;max-width:280px}
+#b-up{background:var(--ball);color:#101a2b;border-radius:10px;padding:14px;max-width:none}#b-up button{margin-top:10px;display:block}
+.mvs{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:14px;align-items:start;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr))}
+.mvs>li{background:var(--bg);border-radius:10px;padding:14px;display:grid;gap:12px}
+.mvs>li.done{background:#f6f9cd;background:color-mix(in srgb,#e2f04b 26%,var(--bg))}
+.mvs h4{margin:0 0 2px;font:700 24px/1.1 "Barlow Semi Condensed",Barlow,system-ui,sans-serif}.mvs p{margin:0}
+.txt{display:grid;gap:10px}.how{margin:0;padding-left:1.4em;display:grid;gap:7px}.how li::marker{font-weight:700}
+.tip{margin:10px 0 0}.tip b{font-weight:600}.txt .tip{margin:0}.mine{font-weight:600}
+.act{display:flex;justify-content:space-between;align-items:center;gap:12px}.act label{margin-left:auto}
+.demo{display:block;position:relative;width:100%;min-height:0;padding:0;border:0;background:none}
+.demo[aria-pressed=true]::after{content:"Paused";position:absolute;right:8px;bottom:8px;background:#101a2b;color:#fff;font-size:13px;line-height:1.4;padding:2px 8px;border-radius:6px}
+.poses{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;text-align:center;font-size:14px}.poses .fig{height:auto}
+.brief .how,.brief .tip,.brief .vid{display:none}.brief .mvs>li{grid-template-columns:136px minmax(0,1fr)}.brief .act{grid-column:1/-1}.brief .txt:has(.mine){grid-column:1/-1}.brief .demo .fig{height:85px}
+.fig{display:block;width:100%;height:170px;background:var(--court);border-radius:8px;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.fig .w{stroke:#fff}.fig .f{stroke:#9fc0f5}.fig .y{stroke:#e2f04b}.fig .s{stroke:#ffb066}.fig .h{fill:#fff}.fig .n{fill:var(--court)}.fig .m{fill:#fff;fill-opacity:.13}.fig .l{stroke:#fff;stroke-width:2;opacity:.45}.fig text{fill:#fff;font:500 9.5px Barlow,system-ui,sans-serif}
+.meter{height:14px;border-radius:7px;background:var(--bg);border:1.5px solid var(--dim);overflow:hidden;margin:8px 0 12px;max-width:420px}.meter i{display:block;height:100%;background:#e2f04b}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.why{list-style:none;margin:10px 0 18px;padding:0;display:grid;gap:14px clamp(20px,4vw,44px);grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr))}.why b{display:block;font-weight:600}
+</style>
+<section class="band v-back" id="back"><div class="in"><h2>Back care</h2>
+<p id="b-msg"></p><p class="dim">Keep breathing during holds. A little discomfort is fine, but stop if your pain climbs or spreads into a leg.</p>
+<div class="bar" id="b-bar"><div><label for="b-lvl">Level</label><select id="b-lvl"></select></div><button class="go" id="b-go">Start</button></div>
+<div id="b-up" hidden><span id="b-upt"></span><button type="button" id="b-upb"></button></div>
+<p id="b-n" style="margin:0"></p><div class="balls" id="b-14" aria-hidden="true"></div>
+<div class="chips" style="margin-bottom:14px"><button type="button" id="b-brief">Hide the steps</button></div>
+<p id="b-key"></p><div id="b-list"></div>
+<div class="two"><div id="walk"><h3>Walking</h3><p id="w-n" style="margin:0"></p><div class="meter" aria-hidden="true"><i id="w-bar"></i></div>
+<p>Start with 10-minute walks a few times a week. Build up over months towards 30 minutes, 5 times a week, the target in the walking trial below.</p>
+<div class="chips" id="w-add"><button type="button" data-w="10">Log 10 min</button><button type="button" data-w="20">20 min</button><button type="button" data-w="30">30 min</button></div></div>
+<div><h3>When to get help</h3><p>See a doctor or physio if your back isn't better after a few weeks, stops you doing normal things, or hurts more at night.</p><p>Get urgent help if the pain is suddenly severe, is quickly getting worse, or comes with feeling feverish or unwell. If the second tick box in your check-in fits, go to an emergency department or call 112.</p><p class="sm">Source: <a href="https://www.nhs.uk/conditions/back-pain/" target="_blank" rel="noopener">NHS advice on back pain</a></p></div></div>
+<h3>How good is the evidence?</h3><ul class="why">
+<li><b>Exercise helps</b>Across many trials, people with lasting back pain who exercised rated it about 15 points lower out of 100 than people given no treatment, usual care or a placebo. <a href="https://www.cochrane.org/evidence/CD009790" target="_blank" rel="noopener">Cochrane review</a></li>
+<li><b>No single exercise wins</b>The curl-up, side plank and bird dog are a well-known set, but a 2022 review, posted as a preprint, found only weak evidence for them. Treat them as a sensible start, not a cure. <a href="https://medrxiv.org/content/10.1101/2022.01.21.22269311v1.full" target="_blank" rel="noopener">Review of the three</a></li>
+<li><b>Walking helps keep it away</b>In 701 people who had recovered from back pain, it took a median of 208 days to come back with a walking and education programme, against 112 days without. <a href="https://pubmed.ncbi.nlm.nih.gov/38908392/" target="_blank" rel="noopener">WalkBack trial</a></li>
+<li><b>Deadlifts can come back</b>In one trial, 12 sessions of deadlift training worked about as well for back pain as light control exercises. <a href="https://www.medicaljournals.se/jrm/content/html/10.2340/16501977-2091" target="_blank" rel="noopener">Deadlift trial</a></li></ul>
+<p class="sm dim">These are general exercises, not a treatment plan, and this app doesn't know what's causing your pain. If a physio gives you different ones, do theirs.</p></div></section>
+
+<style>
+#ex{list-style:none;margin:0 0 16px;padding:0;border-top:1.5px solid var(--line)}
+#ex li{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:12px;align-items:center;padding:12px 0;border-bottom:1.5px solid var(--line)}
+#ex b{font-weight:600;font-size:18px}
+#ex details{grid-column:1/-1;margin-top:-10px}#ex summary{display:inline-block;padding:9px 0;color:var(--link);font-weight:600;cursor:pointer;text-decoration:underline;list-style:none}#ex summary::-webkit-details-marker{display:none}#ex details p{margin:0 0 6px}
+</style>
+<section class="band v-today" id="session"><div class="in"><h2 id="s-title">Today's session</h2>
+<label for="s-pick" class="sm dim">Doing something else today?</label><select id="s-pick" style="max-width:340px;margin:4px 0 18px"></select>
+<ul id="ex"></ul><p id="s-note"></p><button id="s-log" class="go">Finish and log it</button></div></section>
+
+<style>
+#log{background:var(--soft)}
+.f{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}.f .w{grid-column:1/-1}.f label{margin-bottom:6px}
+#hist{list-style:none;margin:0;padding:0}#hist li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1.5px solid var(--line)}
+#hist b{display:block;font-weight:600}
+</style>
+<section class="band v-log" id="log"><div class="in two"><form id="af"><h2 id="af-h">Log an activity</h2><div class="f">
+<div class="w"><label for="a-type">Activity</label><select id="a-type"></select></div>
+<div class="w" id="own" hidden><label for="own-n">Name of your activity</label><div class="bar" style="margin:0"><div style="max-width:none"><input type="text" id="own-n" maxlength="30" autocomplete="off"></div><button type="button" id="own-b">Add</button></div></div>
+<div><label for="a-min">Minutes</label><input type="number" id="a-min" min="1" max="900" value="60" inputmode="numeric" required></div>
+<div><label for="a-date">Date</label><input type="date" id="a-date" required></div>
+<div class="w"><div class="row" style="margin-top:0"><label for="a-eff">Effort, 1 to 10</label><output id="o-eff">6</output></div><input type="range" id="a-eff" min="1" max="10" value="6"></div>
+<div class="w"><label for="a-note">Note (optional)</label><input type="text" id="a-note" maxlength="200"></div>
+<div class="w"><button class="go" id="a-save">Save activity</button> <button type="button" id="a-cancel" hidden>Cancel edit</button></div></div></form>
+<div><h2>Recent</h2><ul id="hist"></ul><button id="more" hidden style="margin-top:12px">Show more</button></div></div></section>
+
+<style>
+#chart{width:100%;height:290px;display:block}#chart text{fill:var(--dim);font-size:13px}
+.pat{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:12px 0;border-bottom:1.5px solid var(--line)}@media(max-width:600px){.pat{grid-template-columns:minmax(0,1fr);gap:2px}}
+</style>
+<section class="band v-trends" id="trends"><div class="in"><h2>Pain against back load</h2>
+<p id="week"></p><label for="range" class="sm dim">Period</label><select id="range" style="max-width:180px;margin:4px 0 14px"><option value="14">Last 14 days</option><option value="28">Last 28 days</option></select>
+<svg id="chart" role="img" aria-label="Daily back pain above daily back load"></svg>
+<h3 style="margin:26px 0 6px">Morning after each activity</h3><p class="dim">Average pain the next day, compared with your other days. These are clues, not proof: activities overlap and one person's data is noisy.</p><div id="pats"></div></div></section>
+
+<style>
+#days,#facts{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin-bottom:24px}
+</style>
+<section class="band v-plan" id="plan" style="background:var(--soft)"><div class="in"><h2>Your plan and your back's rules</h2>
+<p>The starting week is a guess. Set your real one, then have a physio check the rules. Changes save as you make them.</p>
+<h3 style="margin:18px 0 10px">Usual week</h3><div id="days"></div>
+<h3 style="margin-bottom:4px">What sets your back off?</h3><p class="dim">Ticked movements are always swapped out of your lifting sessions, even on good days. Your back care exercises get a warning where one matters.</p><div id="trigs" style="margin-bottom:22px"></div>
+<div style="max-width:340px;margin-bottom:24px"><label for="stop">Skip training when pain reaches</label><select id="stop"></select></div>
+<details><summary style="font-weight:600;padding:10px 0;cursor:pointer">How back load is worked out</summary><p>Back load is minutes × effort × the weight below. Minutes × effort is a common way to measure session load. The weights are rough starting guesses, so change any that don't match how your back feels.</p><div id="facts"></div></details>
+<h3 style="margin:26px 0 6px">Back up your log</h3><p>Your log is saved only on this phone. Keep a copy now and then, and always before you change phones or remove the icon.</p>
+<div class="chips"><button type="button" id="bk-out">Save a backup</button><button type="button" id="bk-in">Restore a backup</button></div><input type="file" id="bk-f" accept=".json,application/json" aria-label="Backup file" hidden>
+<p class="sm dim" style="margin-top:22px">This app follows simple rules and can't diagnose anything. If your physio or doctor says otherwise, follow them.</p></div></section>
+
+<style>
+#tabs{display:none}
+@media(max-width:819px){#tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bg);border-top:1.5px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}}
+#tabs a{display:grid;justify-items:center;align-content:center;gap:3px;min-height:64px;color:var(--dim);font-size:13px;line-height:1.2;font-weight:600;text-decoration:none}#tabs a:focus-visible{outline-offset:-3px}
+#tabs a[aria-current]{color:var(--link)}#tabs svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#run{position:fixed;left:0;right:0;bottom:0;z-index:8;max-width:600px;margin:auto;max-height:92vh;max-height:calc(100dvh - 16px - env(safe-area-inset-top,0px));display:flex;flex-direction:column;background:var(--court);color:#fff;border-radius:16px 16px 0 0;padding:16px max(16px,4vw) calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 30px #0007}
+#run.hold{background:#e2f04b;color:#101a2b}
+#run .top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start}#run .top b{display:block;font:700 27px/1.1 "Barlow Semi Condensed",Barlow,system-ui,sans-serif}
+#r-k,#r-t{margin:0;font-weight:500}#r-k:empty{display:none}#r-t{margin-top:3px}
+#run .mid{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;margin:12px -4px 14px;padding:4px}
+#r-f .fig{height:190px}#run:not(.learn) #r-f .fig{height:150px}#run .poses .fig{height:auto}@media(max-height:640px){#r-f .fig,#run:not(.learn) #r-f .fig{height:120px}}#r-h{margin-top:14px}#r-h .mine{margin:10px 0 0}
+#r-c{font:700 clamp(96px,30vw,150px)/1 "Barlow Semi Condensed",Barlow,system-ui,sans-serif;text-align:center;font-variant-numeric:tabular-nums;margin:8px 0 0}
+#run .meter{max-width:none;background:none;border-color:currentColor;margin:0 0 14px;flex:none}#run .meter i{background:currentColor}
+#run .btn{display:flex;gap:10px}#run .btn button{flex:1;padding:6px;line-height:1.15}#run .btn .go{flex:2}#run.hold .go{background:#101a2b;color:#fff;border-color:#101a2b}
+#toast{position:fixed;top:12px;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:9;width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 16px;font-weight:500;display:flex;gap:14px;align-items:center;box-shadow:0 4px 18px #0006}#toast:empty{display:none}
+</style>
+<nav id="tabs" aria-label="App"><a href="#today" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.8 5.6c3.4 3.5 3.4 9.3 0 12.8M18.2 5.6c-3.4 3.5-3.4 9.3 0 12.8"/></svg>Today</a><a href="#back"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="4.6" r="2.1"/><path d="M9.5 9.5 13 14h7M9.5 9.5 5 14M13 14l-3 6.5H4"/></svg>Back care</a><a href="#log"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8.5v7M8.5 12h7"/></svg>Log</a><a href="#trends"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M8 14.5l4-4 3 2.5 5-6"/></svg>Trends</a><a href="#plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Plan</a></nav>
+<div id="run" role="region" aria-label="Exercise guide" hidden><div class="top"><div><p id="r-k"></p><b id="r-n"></b><p id="r-t" aria-live="polite"></p></div><button type="button" id="r-x">Close</button></div>
+<div class="mid"><div id="r-f"></div><div id="r-h"></div><div id="r-c" aria-hidden="true"></div></div><div class="meter" id="r-m" aria-hidden="true"><i id="r-p"></i></div>
+<div class="btn"><button type="button" class="go" id="r-a">Start timer</button><button type="button" id="r-b">Skip</button><button type="button" id="r-s">Read aloud</button></div></div>
+<div id="toast" role="status"></div>
+
+<script src="store.js"></script>
+<script src="app.js"></script></body></html>
