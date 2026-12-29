@@ -265,7 +265,7 @@
     const [y, m, d] = s.split("-").map(Number);
     return new Date(y, m - 1, d).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
   };
-  let db, root, set = { ...DEF }, cks = {}, acts = [], touched = false, edit = null, pick = "", kg = {}, shown = 8, day = today(), ready = false, q = Promise.resolve(), tt = 0;
+  let db, root, set = { ...DEF }, cks = {}, acts = [], touched = false, edit = null, pick = "", shown = 8, day = today(), ready = false, q = Promise.resolve(), tt = 0;
   const wt = (t) => {
     var _a2, _b2, _c2, _d2;
     return (_d2 = (_c2 = (_a2 = set.w) == null ? void 0 : _a2[t]) != null ? _c2 : (_b2 = T[t]) == null ? void 0 : _b2[1]) != null ? _d2 : 1;
@@ -326,13 +326,6 @@
     return { l: "green", t: "Good to go", w: "Low pain and enough rest. Do the session as planned." + more };
   }
   const focus = () => P[pick] ? pick : P[set.week[(/* @__PURE__ */ new Date()).getDay()]] ? set.week[(/* @__PURE__ */ new Date()).getDay()] : "rest";
-  function last(n) {
-    const a = acts.find((a2) => {
-      var _a2;
-      return (_a2 = a2.lifts) == null ? void 0 : _a2.some((l) => l.n === n);
-    });
-    return a && a.lifts.find((l) => l.n === n).kg;
-  }
   let exWas = "";
   const plain = (t) => '<li style="display:block"><b>' + t + "</b>" + (/back care/.test(t) ? ' <a href="#back">Show me how</a>' : "") + "</li>";
   function drawToday() {
@@ -345,17 +338,9 @@
     let h = "", note = "";
     $("s-title").textContent = stop ? "No session today" : pl.t;
     if (!stop && pl.x) {
-      let sw = 0;
-      h = pl.x.map((x) => {
-        let [n2, s, r, tg = [], alt] = x, was = "";
-        if (alt && (j.l === "amber" || tg.some((t) => set.trig.includes(t)))) {
-          was = n2;
-          [n2, s, r] = alt;
-          sw++;
-        }
-        if (j.tired) s = Math.max(2, s - 1);
-        const l = last(n2), sk = done().includes({ "Side plank": "side", "Bird dog": "bird" }[n2]);
-        return "<li><div><b>" + esc(n2) + '</b><br><span class="dim">' + s + " × " + esc(r) + (was ? " · instead of " + esc(was.toLowerCase()) : "") + (l ? " · last time " + esc(l) + " kg" : "") + (sk ? " · done in back care today, so you can skip it" : "") + '</span></div><input type="number" inputmode="decimal" min="0" max="600" step="0.5" placeholder="kg" aria-label="' + esc(n2) + ' weight in kg" data-n="' + esc(n2) + '">' + (HT[n2] ? "<details><summary>How to do it</summary><p>" + HT[n2] + "</p></details>" : "") + "</li>";
+      h = sess(f).map((x) => {
+        const p = prev(x.n), sk = done().includes({ "Side plank": "side", "Bird dog": "bird" }[x.n]);
+        return "<li><div><b>" + esc(x.n) + '</b><br><span class="dim">' + (x.r ? x.k + " × " + esc(x.r) : plural(x.k, "set")) + (x.sw ? " · instead of " + esc(lc(x.o)) : "") + (sk ? " · done in back care today, so you can skip it" : "") + (p ? "<br>Last time: " + esc(said(p.l)) : "") + "</span></div>" + (has(HT, x.n) ? "<details><summary>How to do it</summary><p>" + HT[x.n] + "</p></details>" : "") + "</li>";
       }).join("");
       note = "Pick weights that leave 2 or 3 reps in reserve. Stop any exercise that makes your back pain climb.";
     } else if (!stop && (f === "padel" || f === "tennis")) {
@@ -369,18 +354,16 @@
     if (h !== exWas) {
       $("ex").innerHTML = exWas = h;
     }
-    document.querySelectorAll("#ex input").forEach((e) => {
-      var _a2;
-      if (e !== document.activeElement) e.value = (_a2 = kg[e.dataset.n]) != null ? _a2 : "";
-    });
     $("ex").hidden = !h;
     $("s-note").textContent = note;
     $("s-log").hidden = stop;
+    if (!pl.x) $("s-log").textContent = "Log it";
     const m = bm(), n = day4(done());
     $("b-card").hidden = m === "er" || m === "leg";
     $("b-open").textContent = n ? "Open" : "Start";
     $("b-sum").textContent = m === "gentle" ? n ? "Back care done today" : "Back care: one gentle move today" : n >= 4 ? "Back care done today" : "Back care: " + n + " of 4 done today";
     drawBack();
+    drawLog();
   }
   let bWas = "", bIds = [], goId = "", dn = [], pw = 0;
   const exOf = (d) => {
@@ -644,9 +627,11 @@
       }
     };
   }
+  const isLift = (a) => a.type === "lower" || a.type === "upper";
   function drawHist() {
     $("hist").innerHTML = acts.length ? acts.slice(0, shown).map((a) => {
-      var _a2, _b2;
+      var _a2;
+      if (isLift(a)) return '<li class="wide"><div><b>' + esc(a.name || (T[a.type] || T.other)[0]) + '</b><span class="sm dim">' + esc(fmt(a.date)) + " · " + esc(a.min) + " min · effort " + esc(a.eff) + " · back load " + Math.round(load(a)) + "</span>" + (a.lifts || []).map((l) => '<span class="ln">' + esc(l.n) + " <b>" + esc(said(l)) + "</b></span>").join("") + (a.note ? '<span class="sm dim">' + esc(a.note) + "</span>" : "") + '</div><div class="chips">' + ((a.lifts || []).length ? '<button type="button" data-r="' + esc(a.id) + '">Do it again</button>' : "") + '<button type="button" data-e="' + esc(a.id) + '">Edit</button><button type="button" data-d="' + esc(a.id) + '">Delete</button></div></li>';
       return a.ex ? '<li><div><b>Back care</b><span class="sm dim">' + esc(fmt(a.date)) + " · about " + esc(a.min) + " min<br>" + esc((day4(a.ex) === 4 ? ["All 4 daily exercises", ...a.ex.filter((i) => {
         var _a3;
         return ((_a3 = B[i]) == null ? void 0 : _a3.g) !== "day";
@@ -656,12 +641,13 @@
       })] : a.ex.map((i) => {
         var _a3;
         return ((_a3 = B[i]) == null ? void 0 : _a3.n) || i;
-      })).join(", ")) + '</span></div><span></span><button data-d="' + esc(a.id) + '">Delete</button></li>' : "<li><div><b>" + esc(((_a2 = T[a.type]) == null ? void 0 : _a2[0]) || a.type) + '</b><span class="sm dim">' + esc(fmt(a.date)) + " · " + esc(a.min) + " min · effort " + esc(a.eff) + " · back load " + Math.round(load(a)) + (((_b2 = a.lifts) == null ? void 0 : _b2.length) ? "<br>" + a.lifts.map((l) => esc(l.n) + " " + esc(l.kg) + " kg").join(", ") : "") + (a.note ? "<br>" + esc(a.note) : "") + '</span></div><button data-e="' + esc(a.id) + '">Edit</button><button data-d="' + esc(a.id) + '">Delete</button></li>';
+      })).join(", ")) + '</span></div><span></span><button data-d="' + esc(a.id) + '">Delete</button></li>' : "<li><div><b>" + esc(((_a2 = T[a.type]) == null ? void 0 : _a2[0]) || a.type) + '</b><span class="sm dim">' + esc(fmt(a.date)) + " · " + esc(a.min) + " min · effort " + esc(a.eff) + " · back load " + Math.round(load(a)) + (a.note ? "<br>" + esc(a.note) : "") + '</span></div><button data-e="' + esc(a.id) + '">Edit</button><button data-d="' + esc(a.id) + '">Delete</button></li>';
     }).join("") : `<li style="display:block;border:0">Nothing logged yet. Add yesterday's activity too, because it counts towards today's advice.</li>`;
     $("more").hidden = acts.length <= shown;
   }
   function drawTrends() {
     var _a2, _b2;
+    drawLifts();
     const s = (a, b) => {
       let n = 0;
       for (let i = a; i < b; i++) n += dayLoad(ds(back(i)));
@@ -711,6 +697,406 @@
     $("stop").value = set.stop;
     for (const k in T) if ($("w-" + k) !== document.activeElement) $("w-" + k).value = wt(k);
   }
+  // ---- Workouts: every set with its weight and reps ----
+  const LIB = {
+    Chest: ["Bench press", "Incline bench press", "Dumbbell bench press", "Dumbbell bench, back flat", "Incline dumbbell press", "Machine chest press", "Chest fly", "Cable fly", "Push-up", "Dip"],
+    Back: ["Pull-up", "Chin-up", "Lat pulldown", "Seated cable row", "Barbell row", "Dumbbell row", "Chest-supported row", "T-bar row", "Machine row", "Back extension", "Shrug"],
+    Shoulders: ["Overhead press", "Dumbbell shoulder press", "Machine shoulder press", "Half-kneeling landmine press", "Lateral raise", "Front raise", "Rear delt fly", "Face pull"],
+    Arms: ["Barbell curl", "Dumbbell curl", "Hammer curl", "Cable curl", "Preacher curl", "Triceps pushdown", "Overhead triceps extension", "Skull crusher", "Close-grip bench press"],
+    Legs: ["Back squat", "Front squat", "Goblet squat", "Hack squat", "Leg press", "Deadlift", "Romanian deadlift", "Trap bar deadlift", "Sumo deadlift", "Hip thrust", "Glute bridge", "Dumbbell split squat", "Bulgarian split squat", "Reverse lunge", "Walking lunge", "Step-up", "Leg curl", "Leg extension", "Calf raise", "Hip abduction", "Hip adduction", "Kettlebell swing"],
+    Core: ["Plank", "Side plank", "Dead bug", "Bird dog", "Pallof press", "Suitcase carry", "Farmer's carry", "Hanging leg raise", "Cable crunch", "Ab wheel", "Russian twist", "Cable woodchop"]
+  };
+  const has = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k), key = (n) => String(n).trim().toLowerCase().replace(/\s+/g, " ").replace(/’/g, "'");
+  const UNIT = { "plank": "s", "side plank": "s", "suitcase carry": "m", "farmer's carry": "m" }, UL = { "": ["reps", "reps"], s: ["sec", "seconds"], m: ["m", "metres"] }, unit = (n) => has(UNIT, key(n)) ? UNIT[key(n)] : "";
+  const NOKG = new Set(["push-up", "dip", "pull-up", "chin-up", "back extension", "glute bridge", "plank", "side plank", "dead bug", "bird dog", "hanging leg raise", "ab wheel", "russian twist"]);
+  const LEGS = new Set(LIB.Legs.map(key)), TOP = new Set([].concat(LIB.Chest, LIB.Back, LIB.Shoulders, LIB.Arms).map(key));
+  // what each lift asks of your back, and what replaces it on a sore day
+  const TAG = { "Front squat": ["load"], "Romanian deadlift": ["load", "bend"], "Sumo deadlift": ["load", "bend"], "Trap bar deadlift": ["load", "bend"], "T-bar row": ["load", "bend"], "Kettlebell swing": ["load", "bend"], "Dumbbell shoulder press": ["load"], "Farmer's carry": ["load"], "Incline bench press": ["arch"], "Close-grip bench press": ["arch"], "Russian twist": ["twist"], "Cable woodchop": ["twist"] }, ALT = {}, TW = { load: "puts weight on your spine", bend: "bends you forward", arch: "arches your back", twist: "twists your back" };
+  for (const k in P) for (const [n, , , tg, alt] of P[k].x || []) {
+    if (tg) TAG[n] = tg;
+    if (alt) ALT[n] = alt;
+  }
+  const lc = (n) => /^(T-|Pallof|Romanian|Russian|Bulgarian)/.test(n) ? n : n.charAt(0).toLowerCase() + n.slice(1);
+  const SN = { squat: "Squat day", push: "Push day", hinge: "Hinge day", pull: "Pull day" };
+  // a day starts with what you had in it last time, or the app's list the first time
+  const dayOf = (f) => has(set.days, f) ? set.days[f] : P[f].x;
+  function sess(f) {
+    const j = judge(cur()), D = dayOf(f), out = [];
+    for (const [n, s, r] of D) {
+      const alt = has(ALT, n) && (j.l === "amber" || TAG[n].some((t) => set.trig.includes(t))) ? ALT[n] : null;
+      if (alt && (D.some((x) => x[0] === alt[0]) || out.some((x) => x.n === alt[0]))) continue;
+      const [n2, s2, r2] = alt || [n, s, r];
+      out.push({ n: n2, r: r2 || "", k: j.tired ? Math.min(s2, Math.max(2, s2 - 1)) : s2, o: n, sw: alt ? 1 : 0 });
+    }
+    return out;
+  }
+  const num = (v) => {
+    const n = parseFloat(String(v).replace(",", "."));
+    return n > 0 ? n : 0;
+  }, nf = (v) => String(+(+v).toFixed(2)), plural = (n, w) => n + " " + w + (n === 1 ? "" : "s"), cap = (l) => Math.max(0, ...(l.sets || [[l.kg]]).map((s) => +s[0] || 0));
+  // "60 kg × 8, 8, 7; 62.5 kg × 5"
+  function said(l) {
+    if (!l.sets) return l.kg ? nf(l.kg) + " kg" : "";
+    const u = l.u ? " " + l.u : "", G = [];
+    for (const [kg, r] of l.sets) {
+      const g = G[G.length - 1];
+      if (g && g.kg === kg) g.r.push(r);
+      else G.push({ kg, r: [r] });
+    }
+    return G.map((g) => {
+      const R = g.r.filter((r) => r).map((r) => r + u).join(", ");
+      return g.kg ? nf(g.kg) + " kg" + (R ? " × " + R : g.r.length > 1 ? ", " + g.r.length + " sets" : "") : R + (u ? "" : R === "1" ? " rep" : " reps");
+    }).join("; ");
+  }
+  // the workout you're filling in. It's stored on every change, so closing the app loses nothing.
+  let lift = null, wkWas = "", afOn = false, saving = false;
+  const DK = "training-log-draft";
+  try {
+    const d = JSON.parse(localStorage.getItem(DK));
+    if (d && Array.isArray(d.x) && d.date) lift = d;
+  } catch {
+  }
+  const keep = () => {
+    try {
+      if (lift) localStorage.setItem(DK, JSON.stringify(lift));
+      else localStorage.removeItem(DK);
+      return true;
+    } catch {
+      say("Not saved. Your phone may be out of storage.");
+      return false;
+    }
+  };
+  const cnt = (s) => !!s.ok || !s.off && num(s.kg) > 0, nSets = () => lift.x.reduce((n, e) => n + e.s.filter(cnt).length, 0);
+  const wkEx = (n, k, x) => Object.assign({ n, r: "", k, s: [...Array(k)].map(() => ({ kg: "", r: "" })) }, x);
+  // the last time you did this exercise, before the workout you're filling in
+  function prev(n) {
+    const k = key(n);
+    for (const a of acts) {
+      if (lift && (a.id === lift.id || a.date > lift.date || a.date === lift.date && lift.id && (a.at || 0) > lift.at)) continue;
+      const l = (a.lifts || []).find((l2) => key(l2.n) === k);
+      if (l) return { d: a.date, l, sets: l.sets || [[l.kg, null]] };
+    }
+    return null;
+  }
+  // the grey numbers: last time's set, unless you've already changed the weight today
+  function ghost(e, j, p = prev(e.n)) {
+    const S = p ? p.sets : [], at0 = (i) => S.length ? S[Math.min(i, S.length - 1)] : [null, null];
+    let [kg, r] = at0(j);
+    for (let i = j - 1; i >= 0; i--) if (cnt(e.s[i])) {
+      const k = num(e.s[i].kg) || null;
+      if (k !== (at0(i)[0] || null)) kg = k;
+      if (!r && !parseInt(e.r, 10)) r = num(e.s[i].r);
+      break;
+    }
+    return { kg: kg || null, r: r || parseInt(e.r, 10) || null };
+  }
+  function care(n) {
+    if (lift.id || lift.date !== today() || !has(TAG, n)) return "";
+    const mine2 = TAG[n].filter((t) => set.trig.includes(t)), l = judge(cur()).l;
+    if (mine2.length) return "This " + mine2.map((t) => TW[t]).join(" and ") + ", which you ticked in Plan. Go light, or pick another.";
+    return l === "amber" || l === "red" ? "Your back is sore today, and this " + TAG[n].map((t) => TW[t]).join(" and ") + ". Go light, or pick another." : "";
+  }
+  const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.3 4.3 8.7-9.6"/></svg>';
+  const wkRow = (e, j) => {
+    const [u, w] = UL[unit(e.n)], t = "Set " + (j + 1) + " of " + esc(e.n) + ", ";
+    return '<li><span aria-hidden="true">' + (j + 1) + '</span><label class="fld"><input type="text" inputmode="decimal" autocomplete="off" maxlength="6" data-k="kg" data-j="' + j + '" aria-label="' + t + 'weight in kg"><i>kg</i></label><span aria-hidden="true">×</span><label class="fld"><input type="text" inputmode="numeric" autocomplete="off" maxlength="3" data-k="r" data-j="' + j + '" aria-label="' + t + w + '"><i>' + u + '</i></label><button type="button" class="ball" data-ok="' + j + '" aria-pressed="false" aria-label="' + t + 'done">' + TICK + "</button></li>";
+  };
+  function wkCard(e, i) {
+    const p = prev(e.n), c = care(e.n), T1 = [];
+    if (e.sw) T1.push("In place of " + lc(e.o) + " today");
+    if (e.r) T1.push("Aim for " + plural(e.k, "set") + " of " + e.r);
+    if (p) T1.push("Last time, " + fmt(p.d) + ": " + said(p.l));
+    return '<li class="ex" data-i="' + i + '"><div class="ex-h"><h3>' + esc(e.n) + '</h3><button type="button" class="lk" data-rm aria-label="Remove ' + esc(e.n) + '">Remove</button></div>' + (T1.length ? T1 : ["First time logging this one"]).map((t) => '<p class="sm dim">' + esc(t) + "</p>").join("") + (c && !e.sw ? '<p class="sm mine">' + c + "</p>" : "") + '<ol class="sets">' + e.s.map((s, j) => wkRow(e, j)).join("") + '</ol><div class="ex-f"><button type="button" data-more>Add set</button>' + (e.s.length > 1 ? '<button type="button" class="lk" data-less>Remove set</button>' : "") + (has(HT, e.n) ? '<button type="button" class="lk" data-how aria-expanded="false">How to do it</button></div><p hidden>' + HT[e.n] + "</p>" : "</div>") + "</li>";
+  }
+  function wkFill(i) {
+    const e = lift.x[i], li = $("wk-x").children[i];
+    if (!e || !li) return;
+    const last = prev(e.n);
+    li.querySelectorAll(".sets li").forEach((row, j) => {
+      const s = e.s[j], g = ghost(e, j, last), [a, b] = row.querySelectorAll("input");
+      for (const [el, v, p] of [[a, s.kg, g.kg ? nf(g.kg) : "–"], [b, s.r, g.r ? String(g.r) : "–"]]) {
+        if (el.value !== v) el.value = v;
+        if (el.placeholder !== p) el.placeholder = p;
+      }
+      row.querySelector(".ball").setAttribute("aria-pressed", s.ok ? "true" : "false");
+      row.classList.toggle("off", !!s.off);
+    });
+  }
+  const wkMin = () => {
+    if (lift.min) return lift.min;
+    const t = Math.round((Date.now() - lift.at) / 6e4), p = acts.find((a) => a.type === "upper" || a.type === "lower");
+    return lift.date === today() && t >= 20 && t <= 240 ? t : p ? p.min : 60;
+  }, wkType = () => {
+    if (lift.type) return lift.type;
+    let lo = 0, up = 0;
+    for (const e of lift.x) {
+      const n = e.s.filter(cnt).length || 0.01;
+      if (LEGS.has(key(e.n))) lo += n;
+      else if (TOP.has(key(e.n))) up += n;
+    }
+    return lo || up ? lo >= up ? "lower" : "upper" : lift.tpl ? P[lift.tpl].a : "upper";
+  };
+  function wkSum() {
+    const n = lift ? nSets() : 0;
+    tx("lw-t", lift ? lift.id ? "Finish your edit" : "Continue your workout" : "Log a workout");
+    tx("lw-s", lift ? lift.date === today() || lift.id ? n ? plural(n, "set") + " so far" : "No sets yet" : "Unfinished, from " + fmt(lift.date) : (() => {
+      const a = acts.find((x) => isLift(x) && x.date === today());
+      return a ? (a.name || "Workout") + " logged today" : "Sets, reps and weight";
+    })());
+    if (P[focus()].x) tx("s-log", lift && !lift.id ? "Continue your workout" : "Start this workout");
+    document.body.classList.toggle("lifting", !!lift);
+    if (!lift) return;
+    if (!lift.sure) tx("wk-n", n ? plural(n, "set") + " in " + plural(lift.x.filter((e) => e.s.some(cnt)).length, "exercise") : "");
+    if ($("wk-type") !== document.activeElement) $("wk-type").value = wkType();
+    if ($("wk-min") !== document.activeElement) $("wk-min").value = wkMin();
+  }
+  function drawLog() {
+    $("wk-off").hidden = !!lift;
+    $("wk-on").hidden = !lift;
+    $("af").hidden = !afOn;
+    wkSum();
+    if (!lift) {
+      $("wk-x").innerHTML = wkWas = "";
+      const f = acts.some((a) => isLift(a) && a.date === today()) ? "" : focus(), l = judge(cur()).l;
+      $("wk-say").textContent = l === "red" || l === "er" ? "Today's advice is to skip training. You can still log a workout you've already done." : "Pick your day, or start empty and add your own exercises.";
+      const list = (k) => dayOf(k).map((x) => x[0]), few = (a) => a.slice(0, 2).map((n, i) => i ? lc(n) : n).join(", ") + (a.length > 2 ? " and " + (a.length - 2) + " more" : "");
+      $("wk-pick").innerHTML = Object.keys(SN).sort((a, b) => (b === f) - (a === f)).map((k) => '<button type="button" data-tpl="' + k + '"' + (k === f ? ' class="go"' : "") + "><b>" + SN[k] + "</b><span>" + esc(few(list(k))) + "</span></button>").join("") + '<button type="button" data-tpl=""><b>Empty workout</b><span>Add your own exercises</span></button><button type="button" id="af-open"><b>Something else</b><span>Padel, tennis, a run</span></button>';
+      return;
+    }
+    tx("wk-h", lift.id ? "Edit workout" : lift.name || "Your workout");
+    tx("wk-sub", lift.id ? "Your changes count once you save them." : acts.filter((a) => (a.lifts || []).some((l) => l.sets)).length < 3 ? "Type your numbers, or tap a circle to log the grey ones. It saves as you go, so you can close the app and come back." : "Saves as you go.");
+    const h = lift.x.map(wkCard).join("");
+    if (h !== wkWas) $("wk-x").innerHTML = wkWas = h;
+    lift.x.forEach((e, i) => wkFill(i));
+    for (const [i, v] of [["wk-date", lift.date], ["wk-eff", lift.eff], ["wk-note", lift.note]]) if ($(i) !== document.activeElement && $(i).value !== String(v)) $(i).value = v;
+    $("wk-date").max = today();
+    tx("o-wk-eff", String(lift.eff));
+    tx("wk-save", lift.id ? "Save changes" : "Save workout");
+    for (const i of ["wk-drop", "wk-no"]) tx(i, lift.id ? "Cancel edit" : "Discard");
+  }
+  const wkCh = (all) => {
+    if (lift) lift.sure = 0;
+    const ok = keep();
+    if (all) drawLog();
+    else wkSum();
+    return ok;
+  };
+  function wkBusy() {
+    if (!lift) return false;
+    go("log");
+    say(lift.id ? "Save or cancel this edit first." : "Save or discard this workout first.");
+    return true;
+  }
+  function wkStart(tpl, x, name) {
+    if (!can()) return;
+    if (!lift) {
+      lift = { tpl, name: name || (tpl ? SN[tpl] : ""), at: Date.now(), date: today(), eff: 6, note: "", x: x || (tpl ? sess(tpl).map((e) => wkEx(e.n, e.k, { r: e.r, o: e.o, sw: e.sw })) : []) };
+      afOn = false;
+      stopEdit();
+      wkCh(true);
+    }
+    go("log");
+    if (!lift.x.length) pkOpen();
+  }
+  function wkEdit(a) {
+    if (wkBusy()) return;
+    lift = { id: a.id, tpl: a.tpl || "", name: a.name || "", at: a.at || 0, date: a.date, min: a.min, eff: a.eff, note: a.note || "", type: a.type, x: (a.lifts || []).map((l) => {
+      const S = l.sets || [[l.kg, null]];
+      return wkEx(l.n, S.length, { s: S.map(([kg, r]) => ({ kg: kg ? nf(kg) : "", r: r ? String(r) : "", ok: 1, bw: kg ? 0 : 1 })) });
+    }) };
+    afOn = false;
+    stopEdit();
+    wkCh(true);
+    go("log");
+  }
+  // the same exercises again, with your latest numbers in grey
+  function wkAgain(a) {
+    if (wkBusy()) return;
+    const D = a.tpl && has(SN, a.tpl) ? dayOf(a.tpl) : [];
+    wkStart(D.length ? a.tpl : "", a.lifts.map((l) => {
+      const d = D.find((x) => x[0] === l.n);
+      return wkEx(l.n, (l.sets || [0]).length, d ? { r: d[2] || "", o: l.n } : {});
+    }), a.name);
+  }
+  function wkTick(i, j) {
+    const e = lift.x[i], s = e.s[j];
+    if (s.ok) {
+      s.ok = 0;
+      s.off = 1;
+    } else {
+      const g = ghost(e, j);
+      if (!s.kg && !s.bw && g.kg) s.kg = nf(g.kg);
+      if (!num(s.r) && g.r) s.r = String(g.r);
+      const el = (k) => $("wk-x").children[i].querySelector('[data-k="' + k + '"][data-j="' + j + '"]');
+      if (num(s.r) || num(s.kg)) {
+        s.ok = 1;
+        s.off = 0;
+        if (!num(s.kg) && !s.bw && !NOKG.has(key(e.n))) el("kg").focus();
+      } else el(NOKG.has(key(e.n)) ? "r" : "kg").focus();
+    }
+    wkFill(i);
+    wkCh();
+  }
+  // what this day should start with next time. Sore-day swaps and lighter days don't change it.
+  function wkDay(L) {
+    const out = [];
+    for (const [n, s, r] of dayOf(L.tpl)) {
+      const e = L.x.find((x) => x.o === n);
+      if (e) out.push([n, e.sw || e.s.length === e.k ? s : e.s.length, r || ""]);
+      else if (!(L.gone || []).includes(n)) out.push([n, s, r || ""]);
+    }
+    for (const e of L.x) if (!e.o && e.s.some(cnt) && !out.some((x) => x[0] === e.n)) out.push([e.n, e.s.length, String(Math.round(num(e.s.find(cnt).r)) || "")]);
+    return out;
+  }
+  async function wkSave() {
+    if (!lift || saving || !can()) return;
+    const L = lift;
+    if (!L.date || L.date > today()) {
+      say("Not saved. Pick today or an earlier date.");
+      $("wk-date").focus();
+      return;
+    }
+    const lifts = [];
+    for (const e of L.x) {
+      const S = e.s.filter(cnt).map((s) => [num(s.kg) || null, Math.round(num(s.r)) || null]).filter((s) => s[0] || s[1]);
+      if (S.length) lifts.push({ n: e.n, kg: Math.max(0, ...S.map((s) => s[0] || 0)), sets: S, ...unit(e.n) ? { u: unit(e.n) } : {} });
+    }
+    if (!lifts.length && !L.sure) {
+      L.sure = 1;
+      tx("wk-n", "No sets logged yet. Type your numbers, or tap the circles to log the grey ones. To save only the time and effort, tap Save again.");
+      return;
+    }
+    const best = lifts.filter((l) => {
+      const was = Math.max(0, ...acts.filter((a) => a.id !== L.id).map((a) => Math.max(0, ...(a.lifts || []).filter((x) => key(x.n) === key(l.n)).map(cap))));
+      return was && l.kg > was;
+    });
+    const id = L.id || nid(), v = { type: wkType(), date: L.date, min: Math.min(900, Math.round(num($("wk-min").value))) || 60, eff: L.eff, note: L.note.trim(), lifts, at: L.at || Date.now() };
+    if (L.name) v.name = L.name;
+    if (L.tpl) v.tpl = L.tpl;
+    saving = true;
+    if (!L.id && L.tpl && lifts.length) {
+      const d = wkDay(L), days = { ...set.days };
+      if (d.length) days[L.tpl] = d;
+      else delete days[L.tpl];
+      set = { ...set, days };
+      const s = set;
+      q = q.then(() => put("/settings", s, ""));
+    }
+    const ok = await (q = q.then(() => put("/lists/activities/" + id, v, L.id ? "Changes saved." : best.length ? "Workout saved. New best: " + best[0].n + ", " + nf(best[0].kg) + " kg" + (best.length > 1 ? ", and " + (best.length - 1) + " more." : ".") : "Workout saved.")));
+    saving = false;
+    if (!ok) return;
+    if (lift === L) lift = null;
+    keep();
+    draw();
+    go("log");
+  }
+  // ---- Picking exercises ----
+  let pkFrom = 0;
+  const known = () => {
+    const M = /* @__PURE__ */ new Map();
+    for (const a of acts) for (const l of a.lifts || []) if (!M.has(key(l.n))) M.set(key(l.n), l);
+    return M;
+  };
+  function pkDraw() {
+    const t = $("pk-q").value.trim().replace(/\s+/g, " "), W = key(t).split(" "), hit = (n) => W.every((w) => key(n).includes(w)), M = known(), on = new Set(lift.x.map((e) => key(e.n)));
+    const row = (n) => '<li><button type="button" data-n="' + esc(n) + '" aria-pressed="' + on.has(key(n)) + '"><span>' + esc(n) + '</span><span class="sm dim">' + (M.has(key(n)) && cap(M.get(key(n))) ? nf(cap(M.get(key(n)))) + " kg" : "") + '</span><i class="ball">' + TICK + "</i></button></li>";
+    const mine2 = [...M.values()].map((l) => l.n).filter(hit).slice(0, t ? 40 : 8), own = new Set(mine2.map(key));
+    const G = [["Yours", mine2]].concat(Object.entries(LIB).map(([g, a]) => [g, a.filter((n) => hit(n) && !(t && own.has(key(n))))])).filter((g) => g[1].length);
+    const exact = M.has(key(t)) || Object.values(LIB).some((a) => a.some((n) => key(n) === key(t))), extra = lift.x.filter((e) => !M.has(key(e.n)) && !Object.values(LIB).some((a) => a.includes(e.n)) && hit(e.n)).map((e) => e.n);
+    if (extra.length) G.unshift(["Added now", extra]);
+    const own2 = t && !exact && !on.has(key(t)) ? '<button type="button"' + (G.length ? "" : ' class="go"') + ' id="pk-own">Add “' + esc(t) + "” as your own</button>" : "";
+    $("pk-l").innerHTML = G.map(([g, a]) => "<h3>" + g + "</h3><ul>" + a.map(row).join("") + "</ul>").join("") + own2;
+    const n = lift.x.length - pkFrom;
+    tx("pk-x", n > 0 ? "Done, " + n + " added" : "Done");
+  }
+  function pkOpen() {
+    if (!lift) return;
+    pkFrom = lift.x.length;
+    $("pk-q").value = "";
+    pkDraw();
+    $("pk").hidden = false;
+    $("pk").scrollTop = 0;
+    if (matchMedia("(hover:hover)").matches) $("pk-q").focus();
+    else $("pk-x").focus({ preventScroll: true });
+  }
+  function pkClose() {
+    $("pk").hidden = true;
+    drawLog();
+    const c = $("wk-x").children[Math.min(pkFrom, lift.x.length - 1)];
+    if (c && lift.x.length > pkFrom) c.scrollIntoView();
+    $("wk-add").focus({ preventScroll: true });
+  }
+  function pkAdd(n) {
+    const i = lift.x.findIndex((e) => key(e.n) === key(n));
+    if (i < 0) {
+      const p = known().get(key(n)), b = lift.tpl ? dayOf(lift.tpl).find((x) => x[0] === n) : null;
+      lift.x.push(wkEx(n, b ? b[1] : p && p.sets ? Math.min(6, p.sets.length) : 3, b ? { r: b[2] || "", o: n } : {}));
+      if (lift.gone) lift.gone = lift.gone.filter((x) => x !== n);
+    } else if (lift.x[i].s.some(cnt)) {
+      say(lift.x[i].n + " has sets in it, so it stays. You can remove it from the workout itself.");
+      return;
+    } else {
+      wkOut(i);
+      pkFrom = Math.min(pkFrom, lift.x.length);
+    }
+    keep();
+  }
+  const wkOut = (i) => {
+    const e = lift.x.splice(i, 1)[0];
+    if (e.o && !e.sw) lift.gone = [...lift.gone || [], e.o];
+    return e;
+  };
+  // ---- Progress for each exercise ----
+  let lfN = "", lfI = -1;
+  function drawLifts() {
+    const M = /* @__PURE__ */ new Map();
+    for (const a of acts) for (const l of a.lifts || []) {
+      const k = key(l.n);
+      if (!M.has(k)) M.set(k, { n: l.n, p: [] });
+      M.get(k).p.unshift({ d: a.date, l });
+    }
+    $("lf-none").hidden = M.size > 0;
+    $("lf").hidden = !M.size;
+    if (!M.size) return;
+    if (!M.has(lfN)) {
+      lfN = ([...M].find((m) => m[1].p.length > 1) || [...M][0])[0];
+      lfI = -1;
+    }
+    if ($("lf-n") !== document.activeElement) {
+      $("lf-n").innerHTML = [...M].map(([k, v]) => '<option value="' + esc(k) + '">' + esc(v.n) + "</option>").join("");
+      $("lf-n").value = lfN;
+    }
+    const p = M.get(lfN).p, kg = p.some((x) => cap(x.l)), u = p[p.length - 1].l.u || "", val = (x) => kg ? cap(x.l) : Math.max(0, ...(x.l.sets || []).map((s) => +s[1] || 0)), V = p.map(val), un = kg ? " kg" : u ? " " + u : " reps";
+    // -1 means the newest session
+    const sel = lfI < 0 || lfI >= p.length ? p.length - 1 : lfI;
+    const b = V.indexOf(Math.max(...V));
+    $("lf-b").innerHTML = "<b>" + (kg ? "Heaviest" : u ? "Longest" : "Most reps") + ": " + nf(V[b]) + un + "</b> on " + esc(fmt(p[b].d));
+    $("lf-all").innerHTML = p.map((x) => "<li><span>" + esc(fmt(x.d)) + "</span><b>" + esc(said(x.l)) + "</b></li>").reverse().join("");
+    const sv = $("lf-c"), many = p.length > 1;
+    sv.style.display = many ? "" : "none";
+    $("lf-r").innerHTML = many ? "<b>" + esc(said(p[sel].l)) + "</b> on " + esc(fmt(p[sel].d)) : "Log it once more and your progress shows here as a line.";
+    if (!many) return;
+    const W2 = sv.clientWidth || 340, t = p.map((x) => {
+      const [y, m, d] = x.d.split("-").map(Number);
+      return Date.UTC(y, m - 1, d);
+    }), span = t[t.length - 1] - t[0], lo0 = Math.min(...V), hi0 = Math.max(...V), step = [1, 2, ...kg ? [2.5] : [], 5, 10, 20, 25, 50, 100, 200].find((s) => (hi0 - lo0 || s) / s <= 3) || 500;
+    let lo = Math.max(0, Math.floor(lo0 / step) * step), hi = Math.ceil(hi0 / step) * step;
+    if (lo === hi) {
+      hi += step;
+      lo = Math.max(0, lo - step);
+    }
+    const L = 12 + 8 * Math.max(nf(lo).length, nf(hi).length, nf(lo + step).length), X = (i) => L + 8 + (span ? (t[i] - t[0]) / span : i / (p.length - 1)) * (W2 - L - 16), Y = (v) => 178 - (v - lo) / (hi - lo) * 150;
+    let o = "";
+    for (let v = lo; v <= hi + 1e-9; v += step) o += '<path d="M' + L + " " + Y(v) + "H" + W2 + '" stroke="var(--line)"/><text x="' + (L - 8) + '" y="' + (Y(v) + 4.5) + '" text-anchor="end">' + nf(v) + "</text>";
+    o += '<path d="M' + X(sel) + " 22V178" + '" stroke="var(--dim)"/><path d="' + V.map((v, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1)).join("") + '" fill="none" stroke="var(--link)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+    V.forEach((v, i) => o += '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="' + (i === sel ? 6.5 : 4.5) + '" fill="var(--link)" stroke="var(--bg)" stroke-width="2"/>');
+    const sh = (d) => esc(fmt(d).replace(/^\w+,? /, ""));
+    o += '<text x="' + L + '" y="202">' + (span ? sh(p[0].d) : "") + '</text><text x="' + W2 + '" y="202" text-anchor="end">' + sh(p[p.length - 1].d) + '</text><text x="0" y="12">' + (kg ? "Heaviest set, kg" : u ? "Longest set, " + u : "Most reps in a set") + "</text>";
+    sv.innerHTML = o;
+    sv.near = (x) => p.reduce((n, _, i) => Math.abs(X(i) - x) < Math.abs(X(n) - x) ? i : n, 0);
+    sv.len = p.length;
+    sv.sel = sel;
+  }
   function draw() {
     syncOwn();
     if (day !== today()) {
@@ -718,7 +1104,6 @@
       touched = false;
       pick = "";
       $("s-pick").value = "";
-      kg = {};
       if (!edit) $("a-date").value = day;
       for (const [k, v] of [["pain", 0], ["sleep", 7], ["energy", 3]]) $(k).value = v;
       $("leg").checked = $("er").checked = false;
@@ -737,14 +1122,14 @@
   }
   const opts = (o) => Object.entries(o).map(([k, v]) => '<option value="' + esc(k) + '">' + esc(v[0]) + "</option>").join(""), popts = Object.entries(P).map(([k, v]) => '<option value="' + k + '">' + v.t + "</option>").join("");
   $("s-pick").innerHTML = '<option value="">Follow my plan</option>' + popts;
-  const SN = { squat: "Squat day", push: "Push day", hinge: "Hinge day", pull: "Pull day" }, sopts = Object.entries(P).map(([k, v]) => '<option value="' + k + '">' + (SN[k] || v.t) + "</option>").join("");
+  const sopts = Object.entries(P).map(([k, v]) => '<option value="' + k + '">' + (SN[k] || v.t) + "</option>").join("");
   $("days").innerHTML = [1, 2, 3, 4, 5, 6, 0].map((i) => '<div><label for="d' + i + '">' + DN[i] + '</label><select id="d' + i + '">' + sopts + "</select></div>").join("");
   $("trigs").innerHTML = Object.entries(TR).map(([k, v]) => '<label class="tick"><input type="checkbox" id="t-' + k + '">' + v + "</label>").join("");
   $("stop").innerHTML = [5, 6, 7].map((n) => '<option value="' + n + '">' + n + " out of 10</option>").join("");
   const MINE = /* @__PURE__ */ new Set();
   function drawTypes() {
     const v = $("a-type").value;
-    $("a-type").innerHTML = opts(T) + '<option value="+">Add your own…</option>';
+    $("a-type").innerHTML = opts(Object.fromEntries(Object.entries(T).filter(([k]) => k !== "lower" && k !== "upper"))) + '<option value="+">Add your own…</option>';
     if (T[v]) $("a-type").value = v;
     $("facts").innerHTML = Object.entries(T).map(([k, v2]) => '<div><label for="w-' + esc(k) + '">' + esc(v2[0]) + '</label><input type="number" id="w-' + esc(k) + '" min="0" max="3" step="0.1"></div>').join("");
   }
@@ -826,15 +1211,174 @@
     pick = e.target.value;
     drawToday();
   };
-  $("ex").addEventListener("input", (e) => {
-    if (e.target.dataset.n) kg[e.target.dataset.n] = e.target.value;
-  });
-  $("s-log").onclick = () => {
+  const afShow = (type) => {
     stopEdit();
-    $("a-type").value = P[focus()].a;
+    if (type) $("a-type").value = type;
+    afOn = true;
+    drawLog();
     go("log");
-    if (wide.matches) $("a-min").focus({ preventScroll: true });
+    $("af").scrollIntoView();
+  }, afHide = () => {
+    stopEdit();
+    afOn = false;
+    drawLog();
   };
+  $("s-log").onclick = () => {
+    const f = focus();
+    if (P[f].x) wkStart(f);
+    else afShow(P[f].a);
+  };
+  $("lw").onclick = () => go("log");
+  $("wk-pick").onclick = (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.id === "af-open") afShow();
+    else wkStart(b.dataset.tpl);
+  };
+  const wkI = (t) => +t.closest(".ex").dataset.i;
+  $("wk-x").addEventListener("input", (ev) => {
+    const t = ev.target, i = wkI(t), e = lift.x[i], j = +t.dataset.j, s = e.s[j], f = t.dataset.k, v = t.value.replace(f === "r" ? /[^\d]/g : /[^\d.,]/g, "");
+    if (v !== t.value) t.value = v;
+    s[f] = v;
+    s.off = 0;
+    if (f === "kg") {
+      s.bw = v ? 0 : 1;
+      s.auto = 0;
+      if (!num(v) && !num(s.r)) s.ok = 0;
+    } else {
+      s.ok = num(v) ? 1 : 0;
+      const g = s.ok && !s.kg && !s.bw ? ghost(e, j).kg : null;
+      if (g) {
+        s.kg = nf(g);
+        s.auto = 1;
+      } else if (!s.ok && s.auto) {
+        s.kg = "";
+        s.auto = 0;
+      }
+    }
+    wkFill(i);
+    wkCh();
+  });
+  $("wk-x").addEventListener("focusin", (ev) => {
+    const t = ev.target;
+    if (t.tagName === "INPUT") setTimeout(() => {
+      if (t === document.activeElement) t.setSelectionRange(0, t.value.length);
+    });
+  });
+  $("wk-x").addEventListener("keydown", (ev) => {
+    if (ev.key !== "Enter" || ev.target.tagName !== "INPUT") return;
+    ev.preventDefault();
+    const a = [...$("wk-x").querySelectorAll("input")], n = a[a.indexOf(ev.target) + 1];
+    if (n) n.focus();
+    else ev.target.blur();
+  });
+  $("wk-x").onclick = (ev) => {
+    const b = ev.target.closest("button");
+    if (!b) return;
+    const L = lift, i = wkI(b), e = L.x[i], undo = (f) => () => {
+      if (lift !== L) return;
+      f();
+      wkCh(true);
+    };
+    if (b.dataset.ok) return wkTick(i, +b.dataset.ok);
+    if ("how" in b.dataset) {
+      const p = b.parentElement.nextElementSibling;
+      p.hidden = !p.hidden;
+      b.setAttribute("aria-expanded", String(!p.hidden));
+      return;
+    }
+    if ("more" in b.dataset) e.s.push({ kg: "", r: "" });
+    else if ("less" in b.dataset) {
+      const s = e.s.pop();
+      if (cnt(s)) say("Set removed.", undo(() => e.s.push(s)));
+    } else {
+      wkOut(i);
+      say(e.n + " removed.", undo(() => {
+        L.x.splice(i, 0, e);
+        if (L.gone) L.gone = L.gone.filter((n) => n !== e.o);
+      }));
+    }
+    wkCh(true);
+  };
+  $("wk-add").onclick = pkOpen;
+  $("wk-save").onclick = wkSave;
+  $("wk-drop").onclick = $("wk-no").onclick = () => {
+    const L = lift, used = L.id || L.x.some((e) => e.s.some(cnt));
+    lift = null;
+    keep();
+    drawToday();
+    go("log");
+    say(L.id ? "Edit cancelled." : "Workout discarded.", used ? () => {
+      if (lift) return;
+      lift = L;
+      wkCh(true);
+    } : null);
+  };
+  $("wk-min").oninput = () => {
+    lift.min = Math.min(900, Math.round(num($("wk-min").value))) || 0;
+    wkCh();
+  };
+  $("wk-date").onchange = () => {
+    lift.date = $("wk-date").value || lift.date;
+    wkCh(true);
+  };
+  $("wk-eff").oninput = () => {
+    lift.eff = +$("wk-eff").value;
+    tx("o-wk-eff", $("wk-eff").value);
+    wkCh();
+  };
+  $("wk-type").onchange = () => {
+    lift.type = $("wk-type").value;
+    wkCh();
+  };
+  $("wk-note").oninput = () => {
+    lift.note = $("wk-note").value;
+    wkCh();
+  };
+  $("pk-x").onclick = pkClose;
+  $("pk-q").oninput = pkDraw;
+  const pkOwn = () => {
+    const t = $("pk-q").value.trim().replace(/\s+/g, " ");
+    pkAdd(t.charAt(0).toUpperCase() + t.slice(1));
+    $("pk-q").value = "";
+    pkDraw();
+  };
+  $("pk-q").addEventListener("keydown", (e) => {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    const b = $("pk-l").querySelectorAll("button");
+    if (b.length === 1) b[0].click();
+    $("pk-q").blur();
+  });
+  $("pk-l").onclick = (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.id === "pk-own") return pkOwn();
+    pkAdd(b.dataset.n);
+    pkDraw();
+  };
+  $("lf-n").onchange = () => {
+    lfN = $("lf-n").value;
+    lfI = -1;
+    $("lf-n").blur();
+    drawLifts();
+  };
+  const lfAt = (e) => {
+    const sv = $("lf-c"), i = sv.near(e.clientX - sv.getBoundingClientRect().left);
+    if (i !== sv.sel) {
+      lfI = i;
+      drawLifts();
+    }
+  };
+  $("lf-c").addEventListener("pointerdown", lfAt);
+  $("lf-c").addEventListener("pointermove", lfAt);
+  $("lf-c").addEventListener("keydown", (e) => {
+    const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (!d) return;
+    e.preventDefault();
+    lfI = Math.max(0, Math.min($("lf-c").len - 1, $("lf-c").sel + d));
+    drawLifts();
+  });
   document.querySelectorAll("#tabs a").forEach((a) => a.onclick = (e) => {
     e.preventDefault();
     go(a.getAttribute("href").slice(1));
@@ -942,7 +1486,8 @@
     drawRun();
   };
   addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && run) closeRun();
+    if (e.key === "Escape" && !$("pk").hidden) pkClose();
+    else if (e.key === "Escape" && run) closeRun();
   });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
@@ -959,11 +1504,11 @@
     edit = null;
     $("af-h").textContent = "Log an activity";
     $("a-save").textContent = "Save activity";
-    $("a-cancel").hidden = true;
+    $("a-cancel").textContent = "Cancel";
     $("a-date").value = today();
     $("a-note").value = "";
   }
-  $("a-cancel").onclick = stopEdit;
+  $("a-cancel").onclick = afHide;
   $("af").addEventListener("submit", async (e) => {
     e.preventDefault();
     if ($("a-type").value === "+") {
@@ -980,27 +1525,24 @@
       $("a-date").setCustomValidity("");
       return;
     }
-    const names = [...document.querySelectorAll("#ex input")].map((i) => i.dataset.n), fresh = !edit && date === today() && P[focus()].x && type === P[focus()].a;
-    const lifts = (old == null ? void 0 : old.lifts) || (fresh ? names.filter((n) => +kg[n] > 0).map((n) => ({ n, kg: +kg[n] })) : []);
     const id = edit || nid();
     $("a-save").disabled = true;
-    if (await put("/lists/activities/" + id, { type, date, min: +$("a-min").value, eff: +$("a-eff").value, note: $("a-note").value.trim(), lifts, at: (old == null ? void 0 : old.at) || Date.now() }, "Activity saved.")) {
-      if (fresh) kg = {};
-      stopEdit();
-      $("a-save").textContent = "Saved";
-      setTimeout(() => {
-        if (!edit) $("a-save").textContent = "Save activity";
-      }, 1500);
-      drawToday();
+    if (await put("/lists/activities/" + id, { type, date, min: +$("a-min").value, eff: +$("a-eff").value, note: $("a-note").value.trim(), lifts: [], at: (old == null ? void 0 : old.at) || Date.now() }, "Activity saved.")) {
+      afHide();
+      go("log");
     } else $("a-save").textContent = "Not saved, try again";
     $("a-save").disabled = false;
   });
   $("hist").onclick = async (e) => {
     const b = e.target.closest("button");
     if (!b) return;
-    const a = acts.find((a2) => a2.id === (b.dataset.e || b.dataset.d));
+    const a = acts.find((a2) => a2.id === (b.dataset.e || b.dataset.d || b.dataset.r));
     if (!a) return;
-    if (b.dataset.e) {
+    if (b.dataset.r) wkAgain(a);
+    else if (b.dataset.e && isLift(a)) wkEdit(a);
+    else if (b.dataset.e) {
+      afOn = true;
+      drawLog();
       edit = a.id;
       $("a-type").value = a.type;
       $("a-min").value = a.min;
@@ -1010,11 +1552,11 @@
       $("a-note").value = a.note || "";
       $("af-h").textContent = "Edit activity";
       $("a-save").textContent = "Save changes";
-      $("a-cancel").hidden = false;
+      $("a-cancel").textContent = "Cancel edit";
       $("af").scrollIntoView();
     } else {
       const { id, ...v } = a;
-      if (await put("/lists/activities/" + id, null, "Deleted.", () => put("/lists/activities/" + id, v, "Restored.")) && edit === id) stopEdit();
+      if (await put("/lists/activities/" + id, null, "Deleted.", () => put("/lists/activities/" + id, v, "Restored.")) && edit === id) afHide();
     }
   };
   $("bk-out").onclick = async () => {
@@ -1084,13 +1626,13 @@
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden && day !== today()) draw();
   });
+  LOG.idle = () => !touched && !run && !edit && !afOn && $("pk").hidden && !/^(INPUT|SELECT)$/.test((document.activeElement || {}).tagName);
   const FI = ["pain", "sleep", "energy", "a-type", "a-min", "a-date", "a-eff", "a-note"];
   const start = (h) => {
     if (h && h.f && h.day === today()) {
       touched = h.touched;
       edit = h.edit;
       pick = h.pick || "";
-      kg = h.kg || {};
       FI.forEach((i) => $(i).value = h.f[i]);
       $("leg").checked = h.leg;
       $("er").checked = h.er;
@@ -1099,13 +1641,14 @@
       if (edit) {
         $("af-h").textContent = "Edit activity";
         $("a-save").textContent = "Save changes";
-        $("a-cancel").hidden = false;
+        $("a-cancel").textContent = "Cancel edit";
+        afOn = true;
       }
     }
     view(location.hash.slice(1) || (h == null ? void 0 : h.v));
     draw();
   };
-  (_c = (_b = (_a = window.claude) == null ? void 0 : _a.hot) == null ? void 0 : _b.snapshot) == null ? void 0 : _c.call(_b, () => ({ v: document.body.dataset.v, day, touched, edit, pick, kg, leg: $("leg").checked, er: $("er").checked, f: Object.fromEntries(FI.map((i) => [i, $(i).value])) }));
+  (_c = (_b = (_a = window.claude) == null ? void 0 : _a.hot) == null ? void 0 : _b.snapshot) == null ? void 0 : _c.call(_b, () => ({ v: document.body.dataset.v, day, touched, edit, pick, leg: $("leg").checked, er: $("er").checked, f: Object.fromEntries(FI.map((i) => [i, $(i).value])) }));
   ((_e = (_d = window.claude) == null ? void 0 : _d.hot) == null ? void 0 : _e.ready) ? window.claude.hot.ready(start) : start((_g = (_f = window.claude) == null ? void 0 : _f.hot) == null ? void 0 : _g.data);
   (async () => {
     var _a2;
@@ -1159,8 +1702,34 @@
   })();
 })();
 (() => {
-  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
-  document.getElementById("inst").hidden = !ios || navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
-  if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {
+  const ua = navigator.userAgent, ios = /iP(hone|ad|od)/.test(ua) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1, box = document.getElementById("inst");
+  box.hidden = !ios || navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+  if (!box.hidden) {
+    // Safari moved this button in iOS 26 and again in iOS 27
+    const v = +(/Version\/(\d+)/.exec(ua) || [])[1] || 0, K = (d, t) => '<span class="k"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>' + t + "</span>";
+    const share = K("M12 15V3.5M8 7.2l4-3.9 4 3.9M8 10.5H5.5v10h13v-10H16", "Share"), add = K("M8 4h8a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4ZM12 8.5v7M8.5 12h7", "Add to Home Screen"), menu = '<b class="k" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h11"/></svg></b>', dots = '<b class="k" aria-hidden="true">•••</b>';
+    const last = (v >= 26 ? "Leave <b>Open as Web App</b> on and tap <b>Add</b>. Then open" : "Tap <b>Add</b>, then open") + " <b>Training</b> from your Home Screen.", find = "Tap " + add + "<br>Not there? Tap <b>View More</b> or scroll down.";
+    const S = v >= 27 ? ["Tap the three lines " + menu + " at the left end of the address bar.", "Tap " + share, find, last] : v === 26 ? ["Tap the three dots " + dots + " at the right end of the address bar.", "Tap " + share, find, last] : v ? ["Tap " + share + " at the bottom of the screen.", "Scroll down and tap " + add, last] : ["Open this page in <b>Safari</b>.", "Tap " + share + "<br>It may be behind " + menu + " or " + dots + " by the address bar.", find, last];
+    document.getElementById("inst-s").innerHTML = S.map((t) => "<li>" + t + "</li>").join("");
+    document.getElementById("inst-n").textContent = v >= 26 ? "No such button? If Share is already next to the address bar, start with that. If this page opened inside another app, open it in Safari first." : "If this page opened inside another app, open it in Safari first.";
+  }
+  if (!("serviceWorker" in navigator)) return;
+  // a new version takes over by itself, once nothing is half-typed
+  const sw = navigator.serviceWorker, had = !!sw.controller;
+  let due = 0;
+  const swap = () => {
+    if (!LOG.idle()) return;
+    clearInterval(due);
+    location.reload();
+  };
+  sw.addEventListener("controllerchange", () => {
+    if (!had || due) return;
+    due = setInterval(swap, 4e3);
+    swap();
+  });
+  addEventListener("load", () => sw.register("sw.js").then((r) => document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) r.update().catch(() => {
+    });
+  })).catch(() => {
   }));
 })();
