@@ -5,116 +5,152 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Training">
-<meta name="theme-color" content="#1b5cc8">
+<meta name="theme-color" content="#f2f3f4" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#0e1012" media="(prefers-color-scheme:dark)">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" href="icon-192.png">
-<title>Training log</title>
-<style>
+<link rel="apple-touch-icon" href="icon-180.png?v=2">
+<link rel="icon" href="icon-192.png?v=2">
+<title>Training log</title><style>
 @font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(barlow-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(barlow-latin-500-normal.woff2) format("woff2")}
 @font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(barlow-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:"Barlow Semi Condensed";font-weight:600;font-display:swap;src:url(barlow-semi-condensed-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:"Barlow Semi Condensed";font-weight:700;font-display:swap;src:url(barlow-semi-condensed-latin-700-normal.woff2) format("woff2")}
+/* One ink and greys. Colour only where it means something: green is done or good to go, amber is careful, red is stop. */
 /* plain light colours first, for phones too old for light-dark() */
-:root{--bg:#fff;--ink:#101a2b;--dim:#4d5a70;--line:#ccd5e3;--court:#1b5cc8;--ball:#e2f04b;--soft:#e9f0fc;--link:#1b5cc8}
-@supports(color:light-dark(#fff,#000)){:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1522);--ink:light-dark(#101a2b,#eef3fb);--dim:light-dark(#4d5a70,#a9b6ca);--line:light-dark(#ccd5e3,#33425a);--court:light-dark(#1b5cc8,#17489c);--soft:light-dark(#e9f0fc,#18253a);--link:light-dark(#1b5cc8,#8db8ff)}
+:root{--bg:#f2f3f4;--card:#fff;--ink:#16181b;--dim:#5a6067;--line:#dbdee2;--edge:#868d95;--fill:#e7e9ec;--on:#fff;--ok:#147a45;--okt:#fff;--oks:#e0f2e7;--warn:#f2a51f;--stop:#a81d17}
+@supports(color:light-dark(#fff,#000)){:root{color-scheme:light dark;--bg:light-dark(#f2f3f4,#0e1012);--card:light-dark(#fff,#1b1e21);--ink:light-dark(#16181b,#f1f3f5);--dim:light-dark(#5a6067,#a5abb3);--line:light-dark(#dbdee2,#32373c);--edge:light-dark(#868d95,#767d86);--fill:light-dark(#e7e9ec,#282c31);--on:light-dark(#fff,#16181b);--ok:light-dark(#147a45,#3fcf86);--okt:light-dark(#fff,#062212);--oks:light-dark(#e0f2e7,#16321f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:16px}
+html{scroll-padding-top:16px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:hidden;overflow-x:clip}
-h1,h2,h3,.big{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;font-weight:700;line-height:1.08;margin:0}
-h2{font-size:32px;margin-bottom:14px}h3{font-size:21px}p{margin:0 0 10px;max-width:66ch}
-.band{padding:clamp(28px,5vw,52px) max(5vw,16px)}.in{max-width:1080px;margin:auto}
+h1,h2,h3,h4,.big{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;font-weight:700;line-height:1.1;margin:0}
+h1{font-size:42px}h2{font-size:32px;margin-bottom:14px}h3{font-size:21px}h4{font-size:24px}p{margin:0 0 10px;max-width:66ch}a{color:inherit;text-underline-offset:3px}
+.band{padding:max(clamp(24px,4vw,44px),calc(env(safe-area-inset-top,0px) + 16px)) max(5vw,16px,env(safe-area-inset-right,0px)) clamp(24px,4vw,44px) max(5vw,16px,env(safe-area-inset-left,0px))}.in{max-width:1080px;margin:auto}
+.card{background:var(--card);border-radius:14px;padding:16px}
+[hidden]{display:none!important}label{display:block;font-weight:500}.dim{color:var(--dim)}.sm{font-size:14px}
+.two{display:grid;gap:14px}@media(min-width:820px){.two{grid-template-columns:1fr 1fr;gap:clamp(20px,3vw,32px);align-items:start}}
+
+/* controls */
 button,select,input{font:inherit;color:inherit}
-button{touch-action:manipulation;min-height:46px;padding:8px 18px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;cursor:pointer}a{color:var(--link)}
-button.go{background:var(--ball);color:#101a2b;border-color:var(--ball)}
-button.lk{min-height:44px;padding:0 4px;border:0;background:none;color:var(--link);text-decoration:underline}
-.ball{display:grid;place-items:center;width:48px;height:48px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--dim);background:transparent;color:var(--line)}.ball:active{transform:scale(.9)}
-.ball svg{width:58%;height:58%;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
-.ball[aria-pressed=true],[aria-pressed=true]>.ball{color:#101a2b;border-color:#101a2b;background:radial-gradient(circle at 35% 30%,#f6ff9a,#e2f04b 55%,#b9c62c)}
-select,input[type=number],input[type=date],input[type=text]{width:100%;min-height:46px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg)}
-:focus-visible{outline:3px solid var(--ball);outline-offset:2px;box-shadow:0 0 0 2px #101a2b}
-label{display:block;font-weight:500}.dim{color:var(--dim)}.sm{font-size:14px}
-.two{display:grid;gap:clamp(20px,4vw,44px)}@media(min-width:820px){.two{grid-template-columns:1fr 1fr}}
-[hidden]{display:none!important}
-@supports(aspect-ratio:1){.balls i{height:auto!important;aspect-ratio:1}}
-@supports not (inset:0){.chips>*,.balls i,.btn>*,.tick input,.act>*,#b-card>*,.bar>*,#toast>*{margin-right:8px}}
-.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));padding-top:max(clamp(28px,5vw,52px),calc(env(safe-area-inset-top,0px) + 16px))}
+button{touch-action:manipulation;min-height:46px;padding:8px 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;cursor:pointer}button:active{background:var(--fill)}
+button.go{background:var(--ink);border-color:var(--ink);color:var(--on)}button.go:active{opacity:.8}
+button.lk{min-height:44px;padding:0 4px;border:0;background:none;text-decoration:underline;text-decoration-color:var(--edge);text-underline-offset:4px}
+select,input[type=number],input[type=date],input[type=text],input[type=search]{-webkit-appearance:none;appearance:none;width:100%;min-height:46px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background-color:var(--card)}
+select{padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23868d95' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:20px;text-overflow:ellipsis}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;margin:0;cursor:pointer;--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--ink) var(--p),var(--line) var(--p))}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--ink) var(--p),var(--line) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-12px;border-radius:50%;background:var(--card);border:8px solid var(--ink)}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:30px;height:30px;border-radius:50%;background:var(--card);border:8px solid var(--ink)}
+.row{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px}.row output{font:700 28px/1 "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.tick{display:flex;gap:12px;align-items:center;min-height:46px;font-weight:500;line-height:1.4}.tick input{-webkit-appearance:none;appearance:none;width:26px;height:26px;flex:none;margin:0;border:2px solid var(--edge);border-radius:7px;background:transparent;cursor:pointer}.tick input:checked{border-color:var(--ink);background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 10.5l4 4 8-9'/%3E%3C/svg%3E") center/20px no-repeat}
+.act .tick input:checked{border-color:var(--ok);background-color:var(--ok)}
+@supports(color:light-dark(#fff,#000)){@media(prefers-color-scheme:dark){.tick input:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2316181b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 10.5l4 4 8-9'/%3E%3C/svg%3E")}}}
+.chk{display:grid;place-items:center;width:48px;height:50px;min-height:0;padding:0;border-radius:10px;border:1.5px solid var(--edge);background:transparent;color:var(--line)}
+.chk svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.chk[aria-pressed=true],[aria-pressed=true]>.chk{background:var(--ok);border-color:var(--ok);color:var(--okt)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.chips{display:flex;gap:10px;flex-wrap:wrap}.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:16px 0}.bar div{flex:1 1 190px;max-width:280px}
+.meter{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:8px 0 12px;max-width:420px}.meter i{display:block;height:100%;border-radius:5px;background:var(--ok)}
+.f{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}.f .w{grid-column:1/-1}.f label{margin-bottom:6px}.f .row label{margin:0}
+
+/* today */
+#today nav{display:flex;gap:22px;flex-wrap:wrap;margin-bottom:14px}#today nav a{font-weight:600;padding:10px 0;text-decoration:none}#today nav a:hover{text-decoration:underline}@media(max-width:819px){#today nav{display:none}}
+#date{margin:0;color:var(--dim);font-weight:600}#today h1{margin-bottom:16px}
+#lw{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;width:100%;max-width:560px;padding:16px 18px;margin-bottom:14px;border-radius:14px;text-align:left;font-weight:500;line-height:1.3}#lw svg{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#lw svg+span+svg{width:22px;height:22px;opacity:.6}#lw b{display:block;font:700 26px/1.1 "Barlow Semi Condensed",Barlow,system-ui,sans-serif}#lw i{font-style:normal;opacity:.75}
+#ci h2,#b-card p{font-size:24px;margin:0}#ci .row:first-of-type{margin-top:12px}#ci .tick{margin-top:10px}#ci-save{width:100%;margin-top:14px}
+#verdict .big{font-size:26px;margin-bottom:6px}#verdict[data-l=green] .big,#verdict[data-l=amber] .big{position:relative;padding-left:42px;min-height:30px}#verdict[data-l=green] .big::before,#verdict[data-l=amber] .big::before{content:"";position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%}
+#verdict[data-l=green] .big::before{background:#147a45 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 10.5l3.6 3.6 7.4-8'/%3E%3C/svg%3E") center/20px no-repeat}
+#verdict[data-l=amber] .big::before{background:var(--warn) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2316181b' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M10 4.5v6.5M10 15.2v.1'/%3E%3C/svg%3E") center/20px no-repeat}
+#verdict.stop{background:var(--stop);color:#fff}
+#b-card{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:14px}#b-card p{font:600 17px/1.35 Barlow,system-ui,sans-serif}#status{margin:16px 0 0;color:var(--dim)}
+#inst{margin-bottom:22px;max-width:560px}#inst h2{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;font-size:27px;margin:0 0 10px}#inst img{width:56px;height:56px;border-radius:13px;display:block}#inst ol{margin:0 0 14px;padding-left:1.35em;display:grid;gap:11px}#inst li::marker{font-weight:700}#inst p:last-child{margin:0;color:var(--dim)}
+.k{display:inline-block;padding:2px 9px 3px;border-radius:7px;background:var(--fill);font-weight:600;white-space:nowrap}.k svg{width:20px;height:20px;margin:-3px 6px -4px 0;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}b.k svg{margin-right:0}
+#session{padding-top:8px}#s-log{display:block;margin:0 0 14px}
+#ex{list-style:none;margin:0 0 14px;padding:2px 16px}#ex li{padding:12px 0 6px}#ex li+li,#hist>li+li,#lf-all li+li,.pat+.pat{border-top:1.5px solid var(--line)}#ex b{font-weight:600;font-size:18px}
+#ex summary{display:inline-block;padding:9px 0;font-weight:600;cursor:pointer;text-decoration:underline;text-decoration-color:var(--edge);text-underline-offset:4px;list-style:none}#ex summary::-webkit-details-marker{display:none}#ex details p{margin:0 0 8px}
+
+@media(min-width:820px){#lw,#inst{max-width:none;width:calc(50% - clamp(10px,1.5vw,16px))}}
+
+/* back care */
+#back h3{margin:30px 0 6px}
+.d14{display:flex;gap:5px;max-width:420px;margin:8px 0 18px}.d14 i{flex:1;height:22px;border-radius:5px;background:var(--line)}.d14 .on{background:var(--ok)}.d14 .half{background:linear-gradient(to top,var(--ok) 50%,var(--line) 50%)}
+#b-up{background:var(--oks);border-radius:14px;padding:16px;max-width:none}#b-up button{margin-top:10px;display:block}
+.mvs{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:14px;align-items:start;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr))}.mvs>li{background:var(--card);border-radius:14px;padding:14px;display:grid;gap:12px}.mvs>li.done{background:var(--oks)}.mvs h4{margin:0 0 2px}.mvs p{margin:0}
+.txt{display:grid;gap:10px}.how{margin:0;padding-left:1.4em;display:grid;gap:7px}.how li::marker{font-weight:700}.tip{margin:10px 0 0}.tip b{font-weight:600}.txt .tip{margin:0}.mine{font-weight:600}
+.act{display:flex;justify-content:space-between;align-items:center;gap:12px}.act label{margin-left:auto}
+.demo{display:block;position:relative;width:100%;min-height:0;padding:0;border:0;background:none}.demo[aria-pressed=true]::after{content:"Paused";position:absolute;right:8px;bottom:8px;background:#16181b;color:#fff;font-size:13px;line-height:1.4;padding:2px 8px;border-radius:6px}
+.poses{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;text-align:center;font-size:14px}.poses .fig{height:auto}
+.brief .how,.brief .tip,.brief .vid{display:none}.brief .mvs>li{grid-template-columns:136px minmax(0,1fr)}.brief .act{grid-column:1/-1}.brief .txt:has(.mine){grid-column:1/-1}.brief .demo .fig{height:85px}
+.fig{--stick:#a8743c;--panel:var(--fill);--body:var(--ink);--far:var(--edge);--feel:var(--ok);display:block;width:100%;height:170px;background:var(--panel);border-radius:10px;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.fig .w{stroke:var(--body)}.fig .f{stroke:var(--far)}.fig .y{stroke:var(--feel)}.fig .s{stroke:var(--stick)}.fig .h{fill:var(--body)}.fig .n{fill:var(--panel)}.fig .m{fill:var(--body);fill-opacity:.1}.fig .l{stroke:var(--body);stroke-width:2;opacity:.35}.fig text{fill:var(--body);font:500 9.5px Barlow,system-ui,sans-serif}
+.why{list-style:none;margin:10px 0 18px;padding:0;display:grid;gap:14px clamp(20px,4vw,44px);grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr))}.why b{display:block;font-weight:600}
+
+/* log */
+#wk-pick{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}#wk-pick button{display:grid;align-content:start;padding:14px 12px;border-color:transparent;border-radius:14px;text-align:left;font-weight:500;font-size:14px;line-height:1.35;color:var(--dim)}#wk-pick b{display:block;margin-bottom:3px;color:var(--ink);font:700 21px/1.15 "Barlow Semi Condensed",Barlow,system-ui,sans-serif}#wk-pick .go,#wk-pick .go b{color:var(--on)}#wk-pick .go span{opacity:.75}
+#af{margin-top:28px}#wk-x{list-style:none;margin:18px 0 14px;padding:0;display:grid;gap:14px}#wk-x:empty{display:none}
+.ex{background:var(--card);border-radius:14px;padding:14px}.ex p{margin:2px 0 0}.ex-h{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start}.ex h3{font-size:24px;overflow-wrap:break-word}.ex-h .lk{margin:-10px -4px -6px 0;color:var(--dim)}
+.sets{list-style:none;margin:12px 0 10px;padding:0;display:grid;gap:8px}.sets li{display:grid;grid-template-columns:14px minmax(0,1.15fr) 10px minmax(0,1fr) 48px;gap:8px;align-items:center}.sets span{color:var(--dim);text-align:center;font-weight:600}
+.fld{position:relative}.fld input[type=text]{height:50px;padding:4px 43px 4px 6px;text-align:right;font:700 25px/1.2 "Barlow Semi Condensed",Barlow,system-ui,sans-serif}.fld i{position:absolute;right:10px;top:50%;margin-top:-10px;font-style:normal;font-size:14px;line-height:22px;color:var(--dim);pointer-events:none}.fld input::placeholder{color:var(--dim);opacity:.75;font-weight:600}.fld input[data-k=kg]{padding-right:32px}
+.sets .on .fld input{background:var(--oks);border-color:transparent}.sets .off .fld input{color:var(--dim);font-weight:600;opacity:.75}
+@media(max-width:360px){.sets li{gap:6px;grid-template-columns:12px minmax(0,1.2fr) 8px minmax(0,1fr) 44px}.sets .chk{width:44px}.fld input[type=text]{font-size:21px;padding-left:3px;padding-right:36px}.fld input[data-k=kg]{padding-right:25px}.fld i{right:7px;font-size:13px}}
+.ex-f{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 10px}.ex-f+p{margin-top:8px}#wk-add{width:100%;margin-bottom:26px}#wk-n{margin:18px 0 12px;font-weight:600}#wk-n:empty{display:none}
+#hist{list-style:none;margin:0;padding:2px 16px}#hist>li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:12px 0}#hist>li.wide{grid-template-columns:minmax(0,1fr);padding:14px 0}#hist b{display:block;font-weight:600}#hist>.wide>div>b{font:700 22px/1.2 "Barlow Semi Condensed",Barlow,system-ui,sans-serif}#hist .wide .sm{display:block}#hist .ln{display:block;margin-top:2px}#hist .ln b{display:inline}#hist .chips button{min-height:44px;padding:6px 14px}
+
+/* picking exercises */
+#pk{position:fixed;top:0;left:0;right:0;bottom:0;z-index:8;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}#pk>div{max-width:600px;margin:auto}
+#pk .top{position:sticky;top:0;z-index:1;max-width:none;background:var(--bg);padding:calc(12px + env(safe-area-inset-top,0px)) 0 12px}#pk .top>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;max-width:600px;margin:auto}#pk h3{margin:18px 0 8px}#pk ul{list-style:none;margin:0;padding:0 14px;background:var(--card);border-radius:14px}
+#pk li button{display:grid;grid-template-columns:minmax(0,1fr) auto 30px;gap:12px;align-items:center;width:100%;min-height:54px;padding:6px 0;border:0;border-radius:0;background:none;text-align:left}#pk li+li button{border-top:1.5px solid var(--line)}#pk .chk{width:30px;height:30px;border-radius:8px}#pk .chk svg{width:18px;height:18px}#pk-own{width:100%;margin-top:18px;overflow-wrap:anywhere}
+
+/* trends */
+#chart{width:100%;height:290px;display:block}#chart text,#lf-c text{fill:var(--dim);font-size:13px}#lf-c{width:100%;height:210px;display:block;touch-action:pan-y;margin:14px 0 4px}#lf,#tr{margin-bottom:34px}#lf p,#tr p{margin:0 0 4px}#lf-all{list-style:none;margin:0;padding:0;max-width:560px}#lf-all li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;padding:9px 0}#lf-all b{font-weight:600}#lf details{border-top:1.5px solid var(--line);margin-top:14px}#lf summary{padding:12px 0 0;font-weight:600;cursor:pointer}
+#pats:not(:empty){padding:2px 16px}.pat{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:12px 0}@media(max-width:600px){.pat{grid-template-columns:minmax(0,1fr);gap:2px}}
+#days,#facts{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin-bottom:24px}
+
+/* tab bar, exercise guide, messages */
+#tabs{display:none}
+@media(max-width:819px){#tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1.5px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}}
+#tabs a{position:relative;display:grid;justify-items:center;align-content:center;gap:3px;min-height:64px;color:var(--dim);font-size:13px;line-height:1.2;font-weight:500;text-decoration:none}#tabs a:focus-visible{outline-offset:-3px}#tabs svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#tabs a[aria-current]{color:var(--ink);font-weight:600}#tabs a[aria-current] svg{stroke-width:2.5}#tabs a[aria-current]::before{content:"";position:absolute;top:-1.5px;width:34px;height:3px;border-radius:0 0 3px 3px;background:var(--ink)}
+.lifting #tabs a[href="#log"]::after{content:"";position:absolute;top:8px;left:50%;margin-left:12px;width:12px;height:12px;border-radius:50%;background:var(--ok);border:2px solid var(--card)}
+#run{position:fixed;left:0;right:0;bottom:0;z-index:8;max-width:600px;margin:auto;max-height:92vh;max-height:calc(100dvh - 16px - env(safe-area-inset-top,0px));display:flex;flex-direction:column;background:#16181b;color:#fff;border-radius:18px 18px 0 0;padding:16px max(16px,4vw) calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 30px #0007}#run.hold{background:#147a45}
+#run button{background:transparent;border-color:#ffffff66;color:#fff}#run .go{background:#fff;border-color:#fff;color:#16181b}#run :focus-visible{outline-color:#fff}
+#run .top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start}#run .top b{display:block;font:700 27px/1.1 "Barlow Semi Condensed",Barlow,system-ui,sans-serif}#r-k,#r-t{margin:0;font-weight:500}#r-k:empty{display:none}#r-t{margin-top:3px}
+#run .mid{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;margin:12px -4px 14px;padding:4px}#run .fig{--stick:#dcab6d;--panel:#ffffff1f;--body:#fff;--far:#ffffff80;--feel:#62e3a0}#run.hold .fig{--panel:#0000002e;--feel:#8df0b8}#run .fig .n{fill:#323437}#run.hold .fig .n{fill:#106439}
+#r-f .fig{height:190px}#run:not(.learn) #r-f .fig{height:150px}#run .poses .fig{height:auto}@media(max-height:640px){#r-f .fig,#run:not(.learn) #r-f .fig{height:120px}}#r-h{margin-top:14px}#r-h .mine{margin:10px 0 0}
+#r-c{font:700 clamp(96px,30vw,150px)/1 "Barlow Semi Condensed",Barlow,system-ui,sans-serif;text-align:center;font-variant-numeric:tabular-nums;margin:8px 0 0}
+#run .meter{max-width:none;background:#ffffff33;margin:0 0 14px;flex:none}#run .meter i{background:#fff}#run .btn{display:flex;gap:10px}#run .btn button{flex:1;padding:6px;line-height:1.15}#run .btn .go{flex:2}
+#toast{position:fixed;top:12px;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:9;width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--on);border-radius:12px;padding:11px 16px;font-weight:500;display:flex;gap:14px;align-items:center;box-shadow:0 4px 18px #0005}#toast:empty{display:none}#toast button{background:transparent;color:inherit;border-color:currentColor}
+
+@supports(aspect-ratio:1){.d14 i{height:auto;aspect-ratio:1}}
+@supports not (inset:0){.chips>*,.d14 i,.btn>*,.tick input,.act>*,#b-card>*,.bar>*,#toast>*{margin-right:8px}}
 /* phones and narrow panes: one view at a time, picked in the tab bar */
 @media(max-width:819px){body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}section{display:none}[data-v=today] .v-today,[data-v=back] .v-back,[data-v=log] .v-log,[data-v=trends] .v-trends,[data-v=plan] .v-plan{display:block}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body data-v="today">
 
-<style>
-#today{background:var(--court);color:#fff;position:relative;overflow:hidden}
-#today .lines{position:absolute;top:0;left:0;width:100%;height:100%;opacity:.28}
-#today .in{position:relative}
-#today nav{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:22px}#today nav a{color:#fff;font-weight:600;padding:10px 0}@media(max-width:819px){#today nav{display:none}}
-#today h1{font-size:clamp(34px,6vw,50px);margin-bottom:4px}
-.row{display:flex;justify-content:space-between;align-items:baseline;margin-top:16px}.row output{font:700 26px "Barlow Semi Condensed",sans-serif}
-input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;background:none;margin:0;cursor:pointer}
-input[type=range]::-webkit-slider-runnable-track{height:4px;background:currentColor;border-radius:2px}
-input[type=range]::-moz-range-track{height:4px;background:currentColor;border-radius:2px}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f6ff9a,#e2f04b 55%,#b9c62c);border:1.5px solid #101a2b}
-input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#e2f04b;border:1.5px solid #101a2b}
-.tick{display:flex;gap:12px;align-items:center;min-height:46px;font-weight:500}.tick input{-webkit-appearance:none;appearance:none;width:26px;height:26px;flex:none;margin:0;border:2px solid currentColor;border-radius:7px;background:transparent;cursor:pointer}.tick input:checked{border-color:#101a2b;background:#e2f04b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23101a2b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 10.5l4 4 8-9'/%3E%3C/svg%3E") center/20px no-repeat}
-#verdict{background:#fff;color:#101a2b;border-radius:10px;padding:22px;align-self:start}
-#verdict .big{font-size:32px;margin-bottom:8px}#verdict.stop{background:#8e1512;color:#fff}
-#ci .tick{margin-top:10px}
-#inst{background:#fff;color:#101a2b;border-radius:10px;padding:18px;margin-bottom:22px;max-width:560px}#inst h2{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;font-size:27px;margin:0 0 10px}#inst img{width:56px;height:56px;border-radius:13px;display:block}
-#inst ol{margin:0 0 14px;padding-left:1.35em;display:grid;gap:11px}#inst li::marker{font-weight:700}#inst p:last-child{margin:0;color:#4d5a70}
-.k{display:inline-block;padding:2px 9px 3px;border-radius:7px;background:#e3ecfb;font-weight:600;white-space:nowrap}.k svg{width:20px;height:20px;margin:-3px 6px -4px 0;fill:none;stroke:#1b5cc8;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}b.k{color:#1b5cc8}b.k svg{margin-right:0}
-#lw{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;width:100%;max-width:560px;padding:14px 18px;margin-bottom:28px;border-radius:10px;text-align:left;font-weight:500;line-height:1.3}#lw svg{width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}#lw b{display:block;font:700 26px/1.1 "Barlow Semi Condensed",Barlow,system-ui,sans-serif}#lw i{font-style:normal}
-@media(max-width:819px){#today .lines{opacity:.13}}
-#b-card{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:16px}#b-card p{margin:0;font-weight:600;font-size:18px}
-</style>
 <section class="band v-today" id="today">
-<svg class="lines" viewBox="0 0 800 500" preserveAspectRatio="none" fill="none" stroke="#fff" stroke-width="3" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M20 20H780V480H20ZM400 20V480M150 20V480M650 20V480M150 250H650"/></svg>
 <div class="in"><nav aria-label="Sections"><a href="#back">Back care</a><a href="#session">Session</a><a href="#log">Log</a><a href="#trends">Trends</a><a href="#plan">Plan</a></nav>
-<div id="inst" hidden><h2><img src="icon-180.png" alt="">Get the app icon</h2><p>Then one tap opens this like any other app, even with no signal.</p><ol id="inst-s"></ol><p style="font-weight:600">Do this before you log anything. The icon keeps its own log, separate from Safari's.</p><p class="sm" id="inst-n"></p></div>
-<button type="button" class="go" id="lw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6.5v11M17 6.5v11M3.5 9.5v5M20.5 9.5v5M7 12h10"/></svg><span><b id="lw-t">Log a workout</b><i id="lw-s">Sets, reps and weight</i></span></button>
-<h1>How's your back today?</h1><p id="date"></p>
-<div class="two"><form id="ci">
+<div id="inst" class="card" hidden><h2><img src="icon-180.png?v=2" alt="">Get the app icon</h2><p>Then one tap opens this like any other app, even with no signal.</p><ol id="inst-s"></ol><p style="font-weight:600">Do this before you log anything. The icon keeps its own log, separate from Safari's.</p><p class="sm" id="inst-n"></p></div>
+<p id="date"></p><h1>Today</h1>
+<button type="button" class="go" id="lw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6.5v11M17 6.5v11M3.5 9.5v5M20.5 9.5v5M7 12h10"/></svg><span><b id="lw-t">Log a workout</b><i id="lw-s">Sets, reps and weight</i></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+<div class="two"><form id="ci" class="card"><h2>How's your back?</h2>
 <div class="row"><label for="pain">Back pain, 0 to 10</label><output id="o-pain">0</output></div><input type="range" id="pain" min="0" max="10" value="0">
 <div class="row"><label for="sleep">Sleep, hours</label><output id="o-sleep">7</output></div><input type="range" id="sleep" min="3" max="11" step="0.5" value="7">
 <div class="row"><label for="energy">Energy, 1 to 5</label><output id="o-energy">3</output></div><input type="range" id="energy" min="1" max="5" value="3">
 <label class="tick"><input type="checkbox" id="leg">Pain shooting down one leg, or numbness or weakness in it</label>
 <label class="tick"><input type="checkbox" id="er"><span>Numbness around the groin, new trouble peeing, pooing or getting an erection, or pain, tingling, numbness or weakness in both legs</span></label>
-<button class="go" id="ci-save" style="margin-top:12px">Save check-in</button>
-</form><div><div id="verdict" aria-live="polite"><p class="big">Move the sliders</p><p>Your session below adjusts to your answers.</p></div>
-<div id="b-card"><p id="b-sum">Back care: 0 of 4 done today</p><button type="button" id="b-open">Start</button></div></div></div>
-<p id="status" role="status" class="sm" style="margin:16px 0 0">Loading your log…</p></div></section>
+<button class="go" id="ci-save">Save check-in</button>
+</form><div><div id="verdict" class="card" aria-live="polite"><p class="big">Move the sliders</p><p>Your session below adjusts to your answers.</p></div>
+<div id="b-card" class="card"><p id="b-sum">Back care: 0 of 4 done today</p><button type="button" id="b-open">Start</button></div></div></div>
+<p id="status" role="status" class="sm">Loading your log…</p></div></section>
 
-<style>
-#back{background:var(--soft)}
-#back h3{margin:30px 0 6px}
-.balls{display:flex;gap:5px;max-width:420px;margin:8px 0 18px}.balls i{flex:1;height:18px;border-radius:50%;border:1.5px solid var(--dim)}
-.balls .on{background:radial-gradient(circle at 35% 30%,#f6ff9a,#e2f04b 55%,#b9c62c);border-color:#101a2b}.balls .half{background:linear-gradient(90deg,#e2f04b 50%,transparent 50%)}
-.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:16px 0}.bar div{flex:1 1 190px;max-width:280px}
-#b-up{background:var(--ball);color:#101a2b;border-radius:10px;padding:14px;max-width:none}#b-up button{margin-top:10px;display:block}
-.mvs{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:14px;align-items:start;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr))}
-.mvs>li{background:var(--bg);border-radius:10px;padding:14px;display:grid;gap:12px}
-.mvs>li.done{background:#f6f9cd;background:color-mix(in srgb,#e2f04b 26%,var(--bg))}
-.mvs h4{margin:0 0 2px;font:700 24px/1.1 "Barlow Semi Condensed",Barlow,system-ui,sans-serif}.mvs p{margin:0}
-.txt{display:grid;gap:10px}.how{margin:0;padding-left:1.4em;display:grid;gap:7px}.how li::marker{font-weight:700}
-.tip{margin:10px 0 0}.tip b{font-weight:600}.txt .tip{margin:0}.mine{font-weight:600}
-.act{display:flex;justify-content:space-between;align-items:center;gap:12px}.act label{margin-left:auto}
-.demo{display:block;position:relative;width:100%;min-height:0;padding:0;border:0;background:none}
-.demo[aria-pressed=true]::after{content:"Paused";position:absolute;right:8px;bottom:8px;background:#101a2b;color:#fff;font-size:13px;line-height:1.4;padding:2px 8px;border-radius:6px}
-.poses{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;text-align:center;font-size:14px}.poses .fig{height:auto}
-.brief .how,.brief .tip,.brief .vid{display:none}.brief .mvs>li{grid-template-columns:136px minmax(0,1fr)}.brief .act{grid-column:1/-1}.brief .txt:has(.mine){grid-column:1/-1}.brief .demo .fig{height:85px}
-.fig{display:block;width:100%;height:170px;background:var(--court);border-radius:8px;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.fig .w{stroke:#fff}.fig .f{stroke:#9fc0f5}.fig .y{stroke:#e2f04b}.fig .s{stroke:#ffb066}.fig .h{fill:#fff}.fig .n{fill:var(--court)}.fig .m{fill:#fff;fill-opacity:.13}.fig .l{stroke:#fff;stroke-width:2;opacity:.45}.fig text{fill:#fff;font:500 9.5px Barlow,system-ui,sans-serif}
-.meter{height:14px;border-radius:7px;background:var(--bg);border:1.5px solid var(--dim);overflow:hidden;margin:8px 0 12px;max-width:420px}.meter i{display:block;height:100%;background:#e2f04b}
-.chips{display:flex;gap:10px;flex-wrap:wrap}
-.why{list-style:none;margin:10px 0 18px;padding:0;display:grid;gap:14px clamp(20px,4vw,44px);grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr))}.why b{display:block;font-weight:600}
-</style>
 <section class="band v-back" id="back"><div class="in"><h2>Back care</h2>
 <p id="b-msg"></p><p class="dim">Keep breathing during holds. A little discomfort is fine, but stop if your pain climbs or spreads into a leg.</p>
 <div class="bar" id="b-bar"><div><label for="b-lvl">Level</label><select id="b-lvl"></select></div><button class="go" id="b-go">Start</button></div>
 <div id="b-up" hidden><span id="b-upt"></span><button type="button" id="b-upb"></button></div>
-<p id="b-n" style="margin:0"></p><div class="balls" id="b-14" aria-hidden="true"></div>
+<p id="b-n" style="margin:0"></p><div class="d14" id="b-14" aria-hidden="true"></div>
 <div class="chips" style="margin-bottom:14px"><button type="button" id="b-brief">Hide the steps</button></div>
 <p id="b-key"></p><div id="b-list"></div>
 <div class="two"><div id="walk"><h3>Walking</h3><p id="w-n" style="margin:0"></p><div class="meter" aria-hidden="true"><i id="w-bar"></i></div>
@@ -128,32 +164,10 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
 <li><b>Deadlifts can come back</b>In one trial, 12 sessions of deadlift training worked about as well for back pain as light control exercises. <a href="https://www.medicaljournals.se/jrm/content/html/10.2340/16501977-2091" target="_blank" rel="noopener">Deadlift trial</a></li></ul>
 <p class="sm dim">These are general exercises, not a treatment plan, and this app doesn't know what's causing your pain. If a physio gives you different ones, do theirs.</p></div></section>
 
-<style>
-#ex{list-style:none;margin:0 0 16px;padding:0;border-top:1.5px solid var(--line)}
-#ex li{padding:12px 0 4px;border-bottom:1.5px solid var(--line)}
-#ex b{font-weight:600;font-size:18px}
-#ex summary{display:inline-block;padding:9px 0;color:var(--link);font-weight:600;cursor:pointer;text-decoration:underline;list-style:none}#ex summary::-webkit-details-marker{display:none}#ex details p{margin:0 0 8px}
-</style>
 <section class="band v-today" id="session"><div class="in"><h2 id="s-title">Today's session</h2>
-<label for="s-pick" class="sm dim">Doing something else today?</label><select id="s-pick" style="max-width:340px;margin:4px 0 18px"></select>
-<button type="button" id="s-log" class="go" style="display:block;margin-bottom:18px">Start this workout</button><ul id="ex"></ul><p id="s-note"></p></div></section>
+<label for="s-pick" class="sm dim">Doing something else today?</label><select id="s-pick" style="max-width:560px;margin:4px 0 14px"></select>
+<button type="button" id="s-log" class="go">Start this workout</button><ul id="ex" class="card"></ul><p id="s-note"></p></div></section>
 
-<style>
-#log{background:var(--soft)}
-.f{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}.f .w{grid-column:1/-1}.f label{margin-bottom:6px}
-#hist{list-style:none;margin:0;padding:0}#hist>li.wide{grid-template-columns:minmax(0,1fr);padding:14px 0}#hist .ln{display:block;margin-top:2px}#hist .ln b{display:inline}#hist .chips button{min-height:44px;padding:6px 14px}#hist li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1.5px solid var(--line)}
-#hist b{display:block;font-weight:600}#hist>.wide>div>b{font:700 21px/1.2 "Barlow Semi Condensed",Barlow,system-ui,sans-serif}#hist .wide .sm{display:block}
-#wk-pick{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}#wk-pick button{display:grid;align-content:start;padding:12px 14px;text-align:left;font-weight:500;font-size:14px;line-height:1.3;border-radius:10px;color:var(--dim)}#wk-pick .go{color:#101a2b}#wk-pick b{display:block;margin-bottom:3px;color:var(--ink);font:700 21px/1.15 "Barlow Semi Condensed",Barlow,system-ui,sans-serif}#wk-pick .go b{color:inherit}
-#af{margin-top:28px}#wk-x{list-style:none;margin:18px 0 14px;padding:0;display:grid;gap:14px}#wk-x:empty{display:none}
-.ex{background:var(--bg);border-radius:10px;padding:14px}.ex p{margin:2px 0 0}.ex-h{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start}.ex h3{font-size:24px;overflow-wrap:break-word}.ex-h .lk{margin:-10px -4px -6px 0}
-.sets{list-style:none;margin:12px 0 10px;padding:0;display:grid;gap:8px}.sets li{display:grid;grid-template-columns:14px minmax(0,1.15fr) 10px minmax(0,1fr) 48px;gap:8px;align-items:center}.sets span{color:var(--dim);text-align:center;font-weight:600}
-.fld{position:relative}.fld input[type=text]{height:50px;padding:4px 43px 4px 6px;text-align:right;font:700 24px/1.2 "Barlow Semi Condensed",Barlow,system-ui,sans-serif}.fld i{position:absolute;right:10px;top:50%;margin-top:-10px;font-style:normal;font-size:14px;line-height:22px;color:var(--dim);pointer-events:none}.fld input::placeholder{color:var(--dim);opacity:.8;font-weight:600}.fld input[data-k=kg]{padding-right:32px}@media(max-width:360px){.sets li{gap:6px;grid-template-columns:12px minmax(0,1.2fr) 8px minmax(0,1fr) 44px}.sets .ball{width:44px;height:44px}.fld input[type=text]{font-size:21px}}.off .fld input{color:var(--dim);font-weight:600;opacity:.75}
-.ex-f{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 10px}.ex-f+p{margin-top:8px}#wk-add{width:100%;margin-bottom:26px}#wk-n{margin:18px 0 12px;font-weight:600}#wk-n:empty{display:none}
-#pk{position:fixed;top:0;left:0;right:0;bottom:0;z-index:8;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}#pk>div{max-width:600px;margin:auto}
-#pk .top{position:sticky;top:0;z-index:1;max-width:none;background:var(--bg);padding:calc(12px + env(safe-area-inset-top,0px)) 0 12px}#pk .top>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;max-width:600px;margin:auto}#pk h3{margin:20px 0 2px}#pk ul{list-style:none;margin:0;padding:0}
-#pk li button{display:grid;grid-template-columns:minmax(0,1fr) auto 32px;gap:12px;align-items:center;width:100%;min-height:52px;padding:6px 0;border:0;border-bottom:1.5px solid var(--line);border-radius:0;text-align:left}#pk .ball{width:32px;height:32px}#pk-own{width:100%;margin-top:18px;overflow-wrap:anywhere}
-input[type=search]{-webkit-appearance:none;appearance:none;width:100%;min-height:46px;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg)}
-</style>
 <section class="band v-log" id="log"><div class="in two"><div><div id="wk-off"><h2>Log a workout</h2><p id="wk-say"></p><div id="wk-pick"></div></div>
 <div id="wk-on" role="group" aria-labelledby="wk-h" hidden><div class="ex-h"><h2 id="wk-h" style="margin:0">Your workout</h2><button type="button" class="lk" id="wk-no" style="margin:-4px 0 0">Discard</button></div><p id="wk-sub" style="margin-top:8px"></p><ul id="wk-x"></ul><button type="button" id="wk-add">Add exercise</button>
 <div class="f"><div><label for="wk-min">Minutes</label><input type="number" id="wk-min" min="1" max="900" inputmode="numeric"></div>
@@ -170,23 +184,16 @@ input[type=search]{-webkit-appearance:none;appearance:none;width:100%;min-height
 <div class="w"><div class="row" style="margin-top:0"><label for="a-eff">Effort, 1 to 10</label><output id="o-eff">6</output></div><input type="range" id="a-eff" min="1" max="10" value="6"></div>
 <div class="w"><label for="a-note">Note (optional)</label><input type="text" id="a-note" maxlength="200"></div>
 <div class="w"><button class="go" id="a-save">Save activity</button> <button type="button" id="a-cancel">Cancel</button></div></div></form></div>
-<div><h2>Recent</h2><ul id="hist"></ul><button id="more" hidden style="margin-top:12px">Show more</button></div></div></section>
+<div><h2>Recent</h2><ul id="hist" class="card"></ul><button id="more" hidden style="margin-top:12px">Show more</button></div></div></section>
 
-<style>
-#chart{width:100%;height:290px;display:block}#chart text,#lf-c text{fill:var(--dim);font-size:13px}#lf-c{width:100%;height:210px;display:block;touch-action:pan-y;margin:14px 0 4px}#lf{margin-bottom:40px}#lf p{margin:0 0 4px}#lf-all{list-style:none;margin:0;padding:0;max-width:560px}#lf-all li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1.5px solid var(--line)}#lf-all b{font-weight:600}#lf summary{padding:10px 0;font-weight:600;cursor:pointer}
-.pat{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:12px 0;border-bottom:1.5px solid var(--line)}@media(max-width:600px){.pat{grid-template-columns:minmax(0,1fr);gap:2px}}
-</style>
 <section class="band v-trends" id="trends"><div class="in"><h2>Your lifts</h2><p id="lf-none" style="margin-bottom:36px">Log a workout and each exercise gets its own chart here.</p>
-<div id="lf" hidden><label for="lf-n" class="sm dim">Exercise</label><select id="lf-n" style="max-width:340px;margin:4px 0 14px"></select><p id="lf-b"></p><svg id="lf-c" role="img" tabindex="0" aria-label="Your best set in each workout. Every session is listed below."></svg><p id="lf-r" aria-live="polite"></p><details><summary>All sessions</summary><ul id="lf-all"></ul></details></div>
+<div id="lf" class="card" hidden><label for="lf-n" class="sm dim">Exercise</label><select id="lf-n" style="max-width:340px;margin:4px 0 14px"></select><p id="lf-b"></p><svg id="lf-c" role="img" tabindex="0" aria-label="Your best set in each workout. Every session is listed below."></svg><p id="lf-r" aria-live="polite"></p><details><summary>All sessions</summary><ul id="lf-all"></ul></details></div>
 <h2>Pain against back load</h2>
-<p id="week"></p><label for="range" class="sm dim">Period</label><select id="range" style="max-width:180px;margin:4px 0 14px"><option value="14">Last 14 days</option><option value="28">Last 28 days</option></select>
-<svg id="chart" role="img" aria-label="Daily back pain above daily back load"></svg>
-<h3 style="margin:26px 0 6px">Morning after each activity</h3><p class="dim">Average pain the next day, compared with your other days. These are clues, not proof: activities overlap and one person's data is noisy.</p><div id="pats"></div></div></section>
+<div id="tr" class="card"><p id="week" style="margin-bottom:12px"></p><label for="range" class="sm dim">Period</label><select id="range" style="max-width:180px;margin:4px 0 14px"><option value="14">Last 14 days</option><option value="28">Last 28 days</option></select>
+<svg id="chart" role="img" aria-label="Daily back pain above daily back load"></svg></div>
+<h3 style="margin:0 0 6px">Morning after each activity</h3><p class="dim">Average pain the next day, compared with your other days. These are clues, not proof: activities overlap and one person's data is noisy.</p><div id="pats" class="card"></div></div></section>
 
-<style>
-#days,#facts{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin-bottom:24px}
-</style>
-<section class="band v-plan" id="plan" style="background:var(--soft)"><div class="in"><h2>Your plan and your back's rules</h2>
+<section class="band v-plan" id="plan"><div class="in"><h2>Your plan and your back's rules</h2>
 <p>The starting week is a guess. Set your real one, then have a physio check the rules. Changes save as you make them. Each lifting day starts with the exercises you did in it last time.</p>
 <h3 style="margin:18px 0 10px">Usual week</h3><div id="days"></div>
 <h3 style="margin-bottom:4px">What sets your back off?</h3><p class="dim">Ticked movements are always swapped out of your lifting sessions, even on good days. Your back care exercises get a warning where one matters.</p><div id="trigs" style="margin-bottom:22px"></div>
@@ -196,23 +203,7 @@ input[type=search]{-webkit-appearance:none;appearance:none;width:100%;min-height
 <div class="chips"><button type="button" id="bk-out">Save a backup</button><button type="button" id="bk-in">Restore a backup</button></div><input type="file" id="bk-f" accept=".json,application/json" aria-label="Backup file" hidden>
 <p class="sm dim" style="margin-top:22px">This app follows simple rules and can't diagnose anything. If your physio or doctor says otherwise, follow them.</p></div></section>
 
-<style>
-#tabs{display:none}
-@media(max-width:819px){#tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bg);border-top:1.5px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}}
-#tabs a{display:grid;justify-items:center;align-content:center;gap:3px;min-height:64px;color:var(--dim);font-size:13px;line-height:1.2;font-weight:600;text-decoration:none}#tabs a:focus-visible{outline-offset:-3px}
-#tabs a[aria-current]{color:var(--link)}#tabs a{position:relative}.lifting #tabs a[href="#log"]::after{content:"";position:absolute;top:8px;left:50%;margin-left:9px;width:12px;height:12px;border-radius:50%;background:#e2f04b;border:2px solid #101a2b}#tabs svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#run{position:fixed;left:0;right:0;bottom:0;z-index:8;max-width:600px;margin:auto;max-height:92vh;max-height:calc(100dvh - 16px - env(safe-area-inset-top,0px));display:flex;flex-direction:column;background:var(--court);color:#fff;border-radius:16px 16px 0 0;padding:16px max(16px,4vw) calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 30px #0007}
-#run.hold{background:#e2f04b;color:#101a2b}
-#run .top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start}#run .top b{display:block;font:700 27px/1.1 "Barlow Semi Condensed",Barlow,system-ui,sans-serif}
-#r-k,#r-t{margin:0;font-weight:500}#r-k:empty{display:none}#r-t{margin-top:3px}
-#run .mid{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;margin:12px -4px 14px;padding:4px}
-#r-f .fig{height:190px}#run:not(.learn) #r-f .fig{height:150px}#run .poses .fig{height:auto}@media(max-height:640px){#r-f .fig,#run:not(.learn) #r-f .fig{height:120px}}#r-h{margin-top:14px}#r-h .mine{margin:10px 0 0}
-#r-c{font:700 clamp(96px,30vw,150px)/1 "Barlow Semi Condensed",Barlow,system-ui,sans-serif;text-align:center;font-variant-numeric:tabular-nums;margin:8px 0 0}
-#run .meter{max-width:none;background:none;border-color:currentColor;margin:0 0 14px;flex:none}#run .meter i{background:currentColor}
-#run .btn{display:flex;gap:10px}#run .btn button{flex:1;padding:6px;line-height:1.15}#run .btn .go{flex:2}#run.hold .go{background:#101a2b;color:#fff;border-color:#101a2b}
-#toast{position:fixed;top:12px;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:9;width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 16px;font-weight:500;display:flex;gap:14px;align-items:center;box-shadow:0 4px 18px #0006}#toast:empty{display:none}
-</style>
-<nav id="tabs" aria-label="App"><a href="#today" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.8 5.6c3.4 3.5 3.4 9.3 0 12.8M18.2 5.6c-3.4 3.5-3.4 9.3 0 12.8"/></svg>Today</a><a href="#back"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="4.6" r="2.1"/><path d="M9.5 9.5 13 14h7M9.5 9.5 5 14M13 14l-3 6.5H4"/></svg>Back care</a><a href="#log"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8.5v7M8.5 12h7"/></svg>Log</a><a href="#trends"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M8 14.5l4-4 3 2.5 5-6"/></svg>Trends</a><a href="#plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Plan</a></nav>
+<nav id="tabs" aria-label="App"><a href="#today" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4.5l8 6.7V20h-5.5v-5.5h-5V20H4z"/></svg>Today</a><a href="#back"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="4.6" r="2.1"/><path d="M9.5 9.5 13 14h7M9.5 9.5 5 14M13 14l-3 6.5H4"/></svg>Back care</a><a href="#log"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6.5v11M17 6.5v11M3.5 9.5v5M20.5 9.5v5M7 12h10"/></svg>Log</a><a href="#trends"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M8 14.5l4-4 3 2.5 5-6"/></svg>Trends</a><a href="#plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Plan</a></nav>
 <div id="run" role="region" aria-label="Exercise guide" hidden><div class="top"><div><p id="r-k"></p><b id="r-n"></b><p id="r-t" aria-live="polite"></p></div><button type="button" id="r-x">Close</button></div>
 <div class="mid"><div id="r-f"></div><div id="r-h"></div><div id="r-c" aria-hidden="true"></div></div><div class="meter" id="r-m" aria-hidden="true"><i id="r-p"></i></div>
 <div class="btn"><button type="button" class="go" id="r-a">Start timer</button><button type="button" id="r-b">Skip</button><button type="button" id="r-s">Read aloud</button></div></div>

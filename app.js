@@ -1,7 +1,7 @@
 (() => {
   var _a, _b, _c, _d, _e, _f, _g;
   const $ = (i) => document.getElementById(i), esc = (s) => String(s != null ? s : "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
-  const T = { lower: ["Lower-body lifting", 1.5], upper: ["Upper-body lifting", 0.7], padel: ["Padel", 1.2], tennis: ["Tennis", 1.3], run: ["Running or cardio", 1], walk: ["Walking", 0.3], sit: ["Long sitting or travel", 0.6], mob: ["Back care or mobility", 0.2], other: ["Other", 1] };
+  const T = { lower: ["Lower-body lifting", 1.5], upper: ["Upper-body lifting", 0.7], run: ["Running or cardio", 1], walk: ["Walking", 0.3], padel: ["Padel", 1.2], tennis: ["Tennis", 1.3], sit: ["Long sitting or travel", 0.6], mob: ["Back care or mobility", 0.2], other: ["Other", 1] };
   const TR = { load: "Heavy weight on the spine (squats, overhead press)", bend: "Bending forward (deadlifts, rows)", arch: "Arching backwards (serves, overhead shots)", twist: "Twisting (racket sports)" };
   const P = {
     squat: { t: "Lower body, squat day", a: "lower", x: [["Back squat", 4, "5", ["load"], ["Dumbbell split squat", 3, "8 each side"]], ["Hip thrust", 3, "8", ["arch"], ["Glute bridge", 3, "12"]], ["Leg curl", 3, "10"], ["Calf raise", 3, "12"], ["Side plank", 3, "30 s each side"]] },
@@ -325,6 +325,10 @@
     if (tired) return { l: "green", tired, t: "Train, but do less", w: "Your back looks fine, but you're low on sleep or energy. One set is taken off each exercise." + more };
     return { l: "green", t: "Good to go", w: "Low pain and enough rest. Do the session as planned." + more };
   }
+  const slides = [...document.querySelectorAll("input[type=range]")], fillSlides = () => slides.forEach((e) => e.style.setProperty("--p", "calc(15px + " + (e.value - e.min) / (e.max - e.min) + " * (100% - 30px))"));
+  document.addEventListener("input", (e) => {
+    if (e.target.type === "range") fillSlides();
+  });
   const focus = () => P[pick] ? pick : P[set.week[(/* @__PURE__ */ new Date()).getDay()]] ? set.week[(/* @__PURE__ */ new Date()).getDay()] : "rest";
   let exWas = "";
   const plain = (t) => '<li style="display:block"><b>' + t + "</b>" + (/back care/.test(t) ? ' <a href="#back">Show me how</a>' : "") + "</li>";
@@ -332,8 +336,10 @@
     $("date").textContent = (/* @__PURE__ */ new Date()).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
     for (const k of ["pain", "sleep", "energy"]) $("o-" + k).textContent = $(k).value;
     const j = judge(cur()), v = $("verdict");
-    v.className = j.l === "er" || j.l === "red" ? "stop" : "";
+    v.className = j.l === "er" || j.l === "red" ? "card stop" : "card";
+    v.dataset.l = j.l;
     v.innerHTML = '<p class="big">' + esc(j.t) + '</p><p style="margin:0">' + esc(j.w) + "</p>";
+    $("ci-save").classList.toggle("go", !cks[today()] || touched);
     const f = focus(), pl = P[f], stop = j.l === "er" || j.l === "red";
     let h = "", note = "";
     $("s-title").textContent = stop ? "No session today" : pl.t;
@@ -364,6 +370,7 @@
     $("b-sum").textContent = m === "gentle" ? n ? "Back care done today" : "Back care: one gentle move today" : n >= 4 ? "Back care done today" : "Back care: " + n + " of 4 done today";
     drawBack();
     drawLog();
+    fillSlides();
   }
   let bWas = "", bIds = [], goId = "", dn = [], pw = 0;
   const exOf = (d) => {
@@ -671,11 +678,11 @@
       pts += (go2 ? "L" : "M") + X(i) + " " + y(d.p);
       go2 = 1;
     });
-    o += '<path d="' + pts + '" fill="none" stroke="var(--link)" stroke-width="2.5"/>';
+    o += '<path d="' + pts + '" fill="none" stroke="var(--ink)" stroke-width="2.5"/>';
     D.forEach((d, i) => {
-      if (d.p != null) o += '<circle cx="' + X(i) + '" cy="' + y(d.p) + '" r="4.5" fill="var(--link)"><title>' + esc(fmt(d.d)) + ": pain " + esc(d.p) + "</title></circle>";
+      if (d.p != null) o += '<circle cx="' + X(i) + '" cy="' + y(d.p) + '" r="4.5" fill="var(--ink)"><title>' + esc(fmt(d.d)) + ": pain " + esc(d.p) + "</title></circle>";
       const h = d.l / mx * 100;
-      if (h) o += '<rect x="' + (X(i) - cw * 0.36) + '" y="' + (262 - h) + '" width="' + cw * 0.72 + '" height="' + h + '" rx="2" fill="var(--link)"><title>' + esc(fmt(d.d)) + ": back load " + Math.round(d.l) + "</title></rect>";
+      if (h) o += '<rect x="' + (X(i) - cw * 0.36) + '" y="' + (262 - h) + '" width="' + cw * 0.72 + '" height="' + h + '" rx="2" fill="var(--edge)"><title>' + esc(fmt(d.d)) + ": back load " + Math.round(d.l) + "</title></rect>";
       if ((N - 1 - i) % (N / 2 | 0) === 0) o += '<text x="' + X(i) + '" y="282" text-anchor="' + (i === N - 1 ? "end" : i < 2 ? "start" : "middle") + '">' + (i === N - 1 ? "Today" : esc(fmt(d.d).replace(/^\w+,? /, ""))) + "</text>";
     });
     sv.innerHTML = o + '<path d="M' + L + " 262H" + W + '" stroke="var(--line)"/>';
@@ -799,7 +806,7 @@
   const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.3 4.3 8.7-9.6"/></svg>';
   const wkRow = (e, j) => {
     const [u, w] = UL[unit(e.n)], t = "Set " + (j + 1) + " of " + esc(e.n) + ", ";
-    return '<li><span aria-hidden="true">' + (j + 1) + '</span><label class="fld"><input type="text" inputmode="decimal" autocomplete="off" maxlength="6" data-k="kg" data-j="' + j + '" aria-label="' + t + 'weight in kg"><i>kg</i></label><span aria-hidden="true">×</span><label class="fld"><input type="text" inputmode="numeric" autocomplete="off" maxlength="3" data-k="r" data-j="' + j + '" aria-label="' + t + w + '"><i>' + u + '</i></label><button type="button" class="ball" data-ok="' + j + '" aria-pressed="false" aria-label="' + t + 'done">' + TICK + "</button></li>";
+    return '<li><span aria-hidden="true">' + (j + 1) + '</span><label class="fld"><input type="text" inputmode="decimal" autocomplete="off" maxlength="6" data-k="kg" data-j="' + j + '" aria-label="' + t + 'weight in kg"><i>kg</i></label><span aria-hidden="true">×</span><label class="fld"><input type="text" inputmode="numeric" autocomplete="off" maxlength="3" data-k="r" data-j="' + j + '" aria-label="' + t + w + '"><i>' + u + '</i></label><button type="button" class="chk" data-ok="' + j + '" aria-pressed="false" aria-label="' + t + 'done">' + TICK + "</button></li>";
   };
   function wkCard(e, i) {
     const p = prev(e.n), c = care(e.n), T1 = [];
@@ -818,8 +825,9 @@
         if (el.value !== v) el.value = v;
         if (el.placeholder !== p) el.placeholder = p;
       }
-      row.querySelector(".ball").setAttribute("aria-pressed", s.ok ? "true" : "false");
+      row.querySelector(".chk").setAttribute("aria-pressed", s.ok ? "true" : "false");
       row.classList.toggle("off", !!s.off);
+      row.classList.toggle("on", !!s.ok);
     });
   }
   const wkMin = () => {
@@ -860,11 +868,11 @@
       const f = acts.some((a) => isLift(a) && a.date === today()) ? "" : focus(), l = judge(cur()).l;
       $("wk-say").textContent = l === "red" || l === "er" ? "Today's advice is to skip training. You can still log a workout you've already done." : "Pick your day, or start empty and add your own exercises.";
       const list = (k) => dayOf(k).map((x) => x[0]), few = (a) => a.slice(0, 2).map((n, i) => i ? lc(n) : n).join(", ") + (a.length > 2 ? " and " + (a.length - 2) + " more" : "");
-      $("wk-pick").innerHTML = Object.keys(SN).sort((a, b) => (b === f) - (a === f)).map((k) => '<button type="button" data-tpl="' + k + '"' + (k === f ? ' class="go"' : "") + "><b>" + SN[k] + "</b><span>" + esc(few(list(k))) + "</span></button>").join("") + '<button type="button" data-tpl=""><b>Empty workout</b><span>Add your own exercises</span></button><button type="button" id="af-open"><b>Something else</b><span>Padel, tennis, a run</span></button>';
+      $("wk-pick").innerHTML = Object.keys(SN).sort((a, b) => (b === f) - (a === f)).map((k) => '<button type="button" data-tpl="' + k + '"' + (k === f ? ' class="go"' : "") + "><b>" + SN[k] + "</b><span>" + esc(few(list(k))) + "</span></button>").join("") + '<button type="button" data-tpl=""><b>Empty workout</b><span>Add your own exercises</span></button><button type="button" id="af-open"><b>Something else</b><span>Cardio, sport or a walk</span></button>';
       return;
     }
     tx("wk-h", lift.id ? "Edit workout" : lift.name || "Your workout");
-    tx("wk-sub", lift.id ? "Your changes count once you save them." : acts.filter((a) => (a.lifts || []).some((l) => l.sets)).length < 3 ? "Type your numbers, or tap a circle to log the grey ones. It saves as you go, so you can close the app and come back." : "Saves as you go.");
+    tx("wk-sub", lift.id ? "Your changes count once you save them." : acts.filter((a) => (a.lifts || []).some((l) => l.sets)).length < 3 ? "Type your numbers, or tap a tick box to log the grey ones. It saves as you go, so you can close the app and come back." : "Saves as you go.");
     const h = lift.x.map(wkCard).join("");
     if (h !== wkWas) $("wk-x").innerHTML = wkWas = h;
     lift.x.forEach((e, i) => wkFill(i));
@@ -873,6 +881,7 @@
     tx("o-wk-eff", String(lift.eff));
     tx("wk-save", lift.id ? "Save changes" : "Save workout");
     for (const i of ["wk-drop", "wk-no"]) tx(i, lift.id ? "Cancel edit" : "Discard");
+    fillSlides();
   }
   const wkCh = (all) => {
     if (lift) lift.sure = 0;
@@ -963,7 +972,7 @@
     }
     if (!lifts.length && !L.sure) {
       L.sure = 1;
-      tx("wk-n", "No sets logged yet. Type your numbers, or tap the circles to log the grey ones. To save only the time and effort, tap Save again.");
+      tx("wk-n", "No sets logged yet. Type your numbers, or tap the tick boxes to log the grey ones. To save only the time and effort, tap Save again.");
       return;
     }
     const best = lifts.filter((l) => {
@@ -999,7 +1008,7 @@
   };
   function pkDraw() {
     const t = $("pk-q").value.trim().replace(/\s+/g, " "), W = key(t).split(" "), hit = (n) => W.every((w) => key(n).includes(w)), M = known(), on = new Set(lift.x.map((e) => key(e.n)));
-    const row = (n) => '<li><button type="button" data-n="' + esc(n) + '" aria-pressed="' + on.has(key(n)) + '"><span>' + esc(n) + '</span><span class="sm dim">' + (M.has(key(n)) && cap(M.get(key(n))) ? nf(cap(M.get(key(n)))) + " kg" : "") + '</span><i class="ball">' + TICK + "</i></button></li>";
+    const row = (n) => '<li><button type="button" data-n="' + esc(n) + '" aria-pressed="' + on.has(key(n)) + '"><span>' + esc(n) + '</span><span class="sm dim">' + (M.has(key(n)) && cap(M.get(key(n))) ? nf(cap(M.get(key(n)))) + " kg" : "") + '</span><i class="chk">' + TICK + "</i></button></li>";
     const mine2 = [...M.values()].map((l) => l.n).filter(hit).slice(0, t ? 40 : 8), own = new Set(mine2.map(key));
     const G = [["Yours", mine2]].concat(Object.entries(LIB).map(([g, a]) => [g, a.filter((n) => hit(n) && !(t && own.has(key(n))))])).filter((g) => g[1].length);
     const exact = M.has(key(t)) || Object.values(LIB).some((a) => a.some((n) => key(n) === key(t))), extra = lift.x.filter((e) => !M.has(key(e.n)) && !Object.values(LIB).some((a) => a.includes(e.n)) && hit(e.n)).map((e) => e.n);
@@ -1088,8 +1097,8 @@
     const L = 12 + 8 * Math.max(nf(lo).length, nf(hi).length, nf(lo + step).length), X = (i) => L + 8 + (span ? (t[i] - t[0]) / span : i / (p.length - 1)) * (W2 - L - 16), Y = (v) => 178 - (v - lo) / (hi - lo) * 150;
     let o = "";
     for (let v = lo; v <= hi + 1e-9; v += step) o += '<path d="M' + L + " " + Y(v) + "H" + W2 + '" stroke="var(--line)"/><text x="' + (L - 8) + '" y="' + (Y(v) + 4.5) + '" text-anchor="end">' + nf(v) + "</text>";
-    o += '<path d="M' + X(sel) + " 22V178" + '" stroke="var(--dim)"/><path d="' + V.map((v, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1)).join("") + '" fill="none" stroke="var(--link)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
-    V.forEach((v, i) => o += '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="' + (i === sel ? 6.5 : 4.5) + '" fill="var(--link)" stroke="var(--bg)" stroke-width="2"/>');
+    o += '<path d="M' + X(sel) + " 22V178" + '" stroke="var(--dim)"/><path d="' + V.map((v, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1)).join("") + '" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+    V.forEach((v, i) => o += '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="' + (i === sel ? 6.5 : 4.5) + '" fill="var(--ink)" stroke="var(--card)" stroke-width="2"/>');
     const sh = (d) => esc(fmt(d).replace(/^\w+,? /, ""));
     o += '<text x="' + L + '" y="202">' + (span ? sh(p[0].d) : "") + '</text><text x="' + W2 + '" y="202" text-anchor="end">' + sh(p[p.length - 1].d) + '</text><text x="0" y="12">' + (kg ? "Heaviest set, kg" : u ? "Longest set, " + u : "Most reps in a set") + "</text>";
     sv.innerHTML = o;
@@ -1205,7 +1214,10 @@
   });
   $("ci").addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (await put("/lists/checkins/" + today(), { ...form(), date: today() }, "Check-in saved.")) touched = false;
+    if (await put("/lists/checkins/" + today(), { ...form(), date: today() }, "Check-in saved.")) {
+      touched = false;
+      drawToday();
+    }
   });
   $("s-pick").onchange = (e) => {
     pick = e.target.value;
@@ -1424,7 +1436,7 @@
     }
     setBrief();
   };
-  $("b-key").textContent = (still.matches ? "The drawings show each position in order." : "The drawings move the way you should. Tap one to pause it.") + " A yellow line marks where you should feel it.";
+  $("b-key").textContent = (still.matches ? "The drawings show each position in order." : "The drawings move the way you should. Tap one to pause it.") + " A green line marks where you should feel it.";
   $("b-list").addEventListener("change", (e) => {
     if (e.target.dataset.x) mark(e.target.dataset.x, e.target.checked);
   });
@@ -1548,6 +1560,7 @@
       $("a-min").value = a.min;
       $("a-date").value = a.date;
       $("a-eff").value = a.eff;
+      fillSlides();
       $("o-eff").textContent = a.eff;
       $("a-note").value = a.note || "";
       $("af-h").textContent = "Edit activity";
